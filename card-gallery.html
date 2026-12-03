@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slick Jacket Card Gallery | Collect it. Display it. Own it.</title>
-<meta name="description" content="Slick Jacket Card Gallery sells raw Pokémon cards as two singles and four fixed named bundles, with free tracked US shipping included. Offers are welcome. Graded cards shown here are a personal collection and are not for sale.">
+<meta name="description" content="Slick Jacket Card Gallery sells raw Pokémon cards as four singles and nine fixed named bundles, with free tracked US shipping included. Offers are welcome. Graded cards shown here are a personal collection and are not for sale.">
 <link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="gallery.css">
 <link rel="icon" href="favicon.ico">
 </head><body>
@@ -23,7 +23,7 @@
 
 <section id="for-sale" class="alt"><div class="container">
 <h2>For Sale</h2>
-<p>Two raws are listed as singles, and four named bundles group some of the cheaper raws, each with one shipping cost built in. Other raws from the collection are not listed yet.</p>
+<p>Four raws are listed as singles, and nine named bundles group some of the cheaper raws, each with one shipping cost built in. Other raws from the collection are not listed yet.</p>
 <p>Prices include free tracked shipping in the US and the payment fee. Bundles are fixed named sets, never a random pack.</p>
 <p class="mb-4">Open to offers: <a href="mailto:slickjacketweb@mail.grokbot.com?subject=Card%20Gallery%20offer">email Slick Jacket Card Gallery</a> at the address below; if an offer is accepted, a one-time payment link is sent at the agreed price.</p>
 <p class="mb-4">The offer inbox is <a href="mailto:slickjacketweb@mail.grokbot.com?subject=Card%20Gallery%20offer">slickjacketweb@mail.grokbot.com</a>.</p>
@@ -98,22 +98,52 @@ function renderCollection(data){
     root.appendChild(tile);
   });
 }
-function saleTile(item){
-  var alt = item.photo_caption || (item.photo
-    ? ('Front of this '+item.card+' in a toploader, photographed 2026-12-03')
-    : '');
-  var media = item.photo
-    ? '<div class="media"><img src="'+item.photo+'" alt="'+alt+'"></div>'
-    : '<div class="media"><div class="placeholder">photo coming</div></div>';
-  if (item.photo_caption) {
-    media += '<p class="meta">' + item.photo_caption + '</p>';
+function photoSet(photos, showLabels){
+  if(!photos || !photos.length) return '';
+  return photos.map(function(p){
+    var imgs = '';
+    if(p.front){
+      imgs += '<img src="'+esc(p.front)+'" alt="'+esc('Front of '+p.label+', in a sleeve and toploader, photographed 2026-12-03')+'">';
+    }
+    if(p.back){
+      imgs += '<img src="'+esc(p.back)+'" alt="'+esc('Back of '+p.label+', in a sleeve and toploader, photographed 2026-12-03')+'">';
+    }
+    if(!p.front && !p.back){
+      imgs = '<div class="placeholder">no photo yet</div>';
+    }
+    var lab = (showLabels && p.label) ? '<p class="meta photo-label">'+esc(p.label)+'</p>' : '';
+    var cap = p.condition ? '<figcaption class="meta">'+esc(p.condition)+'</figcaption>' : '';
+    return '<figure class="photo-card">'+lab+'<div class="photo-row">'+imgs+'</div>'+cap+'</figure>';
+  }).join('');
+}
+function listingMedia(item, showLabels){
+  var photos = item.photos;
+  if(!photos || !photos.length){
+    if(item.photo || item.photo_back){
+      photos = [{label: (item.card || item.name || '') + (item.set_number ? ', '+item.set_number : ''), front: item.photo, back: item.photo_back, condition: item.condition}];
+    }
   }
+  var media = '';
+  if(photos && photos.length){
+    media = '<div class="photo-set">'+photoSet(photos, showLabels)+'</div>';
+  } else if(item.photo){
+    media = '<div class="media"><img src="'+esc(item.photo)+'" alt="'+esc(item.photo_caption || ('Photo for '+(item.card || item.name || '')))+'"></div>';
+  } else {
+    media = '<div class="media"><div class="placeholder">photo coming</div></div>';
+  }
+  if(item.photo_caption){
+    media += '<p class="meta">'+esc(item.photo_caption)+'</p>';
+  }
+  return media;
+}
+function saleTile(item){
+  var media = listingMedia(item, false);
   var tile = document.createElement('article');
   tile.className = 'card card-tile';
   tile.innerHTML =
     media +
-    '<h3 class="h6">'+item.card+'</h3>' +
-    '<p class="meta">'+item.set_number+'</p>' +
+    '<h3 class="h6">'+esc(item.card)+'</h3>' +
+    '<p class="meta">'+esc(item.set_number)+'</p>' +
     '<div class="price">'+money(item.suggested_list_usd)+'</div>' +
     '<p class="price-note">Free tracked shipping (US) included.</p>' +
     soldOrBuy(item.sold, item.stripe_link, 'Buy — '+money(item.suggested_list_usd));
@@ -124,12 +154,12 @@ function renderSale(data){
   (data.singles || []).forEach(function(item){ sroot.appendChild(saleTile(item)); });
   var broot = document.getElementById('sale-bundles');
   (data.bundles || []).forEach(function(b){
-    var lis = b.cards.map(function(c){ return '<li>'+c+'</li>'; }).join('');
+    var lis = b.cards.map(function(c){ return '<li>'+esc(c)+'</li>'; }).join('');
     var price = '';
     if(b.options && b.options.length){
       price = b.options.map(function(opt){
         return '<div class="price">'+money(opt.suggested_list_usd)+'</div>' +
-          '<p class="price-note">'+opt.label+' — Free tracked shipping (US) included (one shipping cost for the set).</p>' +
+          '<p class="price-note">'+esc(opt.label)+' — Free tracked shipping (US) included (one shipping cost for the set).</p>' +
           soldOrBuy(opt.sold || b.sold, opt.stripe_link, 'Buy '+opt.label+' — '+money(opt.suggested_list_usd));
       }).join('');
     } else {
@@ -137,21 +167,16 @@ function renderSale(data){
         '<p class="price-note">Free tracked shipping (US) included (one shipping cost for the set).</p>' +
         soldOrBuy(b.sold, b.stripe_link, 'Buy — '+money(b.suggested_list_usd));
     }
-    var media = b.photo
-      ? '<div class="media"><img src="'+b.photo+'" alt="'+(b.photo_caption || ('Photo for '+b.name))+'"></div>'
-      : '<div class="media"><div class="placeholder">photo coming</div></div>';
-    if (b.photo_caption) {
-      media += '<p class="meta">' + b.photo_caption + '</p>';
-    }
+    var media = listingMedia(b, true);
     var tile = document.createElement('article');
-    tile.className = 'card card-tile';
+    tile.className = 'card card-tile' + ((b.photos && b.photos.length >= 3) ? ' bundle-wide' : '');
     tile.innerHTML =
       media +
-      '<h3 class="h6">'+b.name+'</h3>' +
+      '<h3 class="h6">'+esc(b.name)+'</h3>' +
       '<p class="flag">Named set, not random</p>' +
       '<ul class="bundle-list">'+lis+'</ul>' +
       price +
-      (b.note ? '<p class="meta">'+b.note+'</p>' : '');
+      (b.note ? '<p class="meta">'+esc(b.note)+'</p>' : '');
     broot.appendChild(tile);
   });
 }

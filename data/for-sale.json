@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-03",
-  "note": "Two singles (Yamper, rainbow Arceus VSTAR #176) and four named bundles. Prices include free tracked shipping (US). Mega Gardevoir ex is omitted: printing unconfirmed.",
+  "note": "Four singles (Yamper, rainbow Arceus VSTAR #176, Roxie's Performance #121, Scizor #205) and nine named bundles. Prices include free tracked shipping (US). Mega Gardevoir ex MEP 032 is listed in the Gardevoir pair; the owner approved that bundle on 2026-12-03 at 1:07 PM CT (it was omitted from earlier rounds because the printing was unconfirmed). Rayquaza V, Crown Zenith #100, still has no photo; the Crown Zenith pair listing uses the Zeraora photos only, with a caption saying so.",
   "shipping": {
     "included": true,
     "label": "Free tracked shipping (US)",
@@ -13,9 +13,9 @@
       "card": "Yamper",
       "set_number": "Shining Fates, #SV039",
       "qty": 1,
-      "condition": "",
-      "photo_on_file": false,
-      "photo": null,
+      "condition": "In a sleeve and toploader. Front looks clean in the photo (SV039/SV122 readable). Back looks clean at photo distance, with sleeve glare. Edges, corners, and surface were not inspected up close; this is not a grade.",
+      "photo_on_file": true,
+      "photo": "photos/yamper-shining-fates-sv039-front.jpg",
       "status": "Sell",
       "sell_as": "Single",
       "market_usd": 16.14,
@@ -23,16 +23,25 @@
       "suggested_list_status": "approved by owner 2026-12-03 11:55 AM CT",
       "stripe_link": "",
       "sold": false,
-      "source_url": "https://www.pricecharting.com/game/pokemon-shining-fates/yamper-sv039"
+      "source_url": "https://www.pricecharting.com/game/pokemon-shining-fates/yamper-sv039",
+      "photo_back": "photos/yamper-shining-fates-sv039-back.jpg",
+      "photos": [
+        {
+          "label": "Yamper, Shining Fates #SV039",
+          "front": "photos/yamper-shining-fates-sv039-front.jpg",
+          "back": "photos/yamper-shining-fates-sv039-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (SV039/SV122 readable). Back looks clean at photo distance, with sleeve glare. Edges, corners, and surface were not inspected up close; this is not a grade."
+        }
+      ]
     },
     {
       "id": "arceus-vstar-rainbow-brilliant-stars-176",
       "card": "Arceus VSTAR (rainbow)",
       "set_number": "Brilliant Stars, #176",
       "qty": 1,
-      "condition": "",
-      "photo_on_file": false,
-      "photo": null,
+      "condition": "In a sleeve and toploader. This is the rainbow secret rare, #176/172, with no celebration stamp. Front looks clean in the photo; back looks clean at photo distance, with sleeve glare. Edges, corners, and surface were not inspected up close; this is not a grade.",
+      "photo_on_file": true,
+      "photo": "photos/arceus-vstar-rainbow-brs-176-172-front.jpg",
       "status": "Sell",
       "sell_as": "Single",
       "market_usd": 14.25,
@@ -40,7 +49,68 @@
       "suggested_list_status": "approved by owner 2026-12-03 11:55 AM CT",
       "stripe_link": "",
       "sold": false,
-      "source_url": "https://www.pricecharting.com/game/pokemon-brilliant-stars/arceus-vstar-176"
+      "source_url": "https://www.pricecharting.com/game/pokemon-brilliant-stars/arceus-vstar-176",
+      "photo_back": "photos/arceus-vstar-rainbow-brs-176-172-back.jpg",
+      "photos": [
+        {
+          "label": "Arceus VSTAR (rainbow), Brilliant Stars #176",
+          "front": "photos/arceus-vstar-rainbow-brs-176-172-front.jpg",
+          "back": "photos/arceus-vstar-rainbow-brs-176-172-back.jpg",
+          "condition": "In a sleeve and toploader. This is the rainbow secret rare, #176/172, with no celebration stamp. Front looks clean in the photo; back looks clean at photo distance, with sleeve glare. Edges, corners, and surface were not inspected up close; this is not a grade."
+        }
+      ]
+    },
+    {
+      "id": "roxies-performance-cri-121-086",
+      "card": "Roxie's Performance",
+      "set_number": "Chaos Rising, #121/086",
+      "qty": 1,
+      "condition": "In a sleeve and toploader. Front looks clean in the photo (CRI 121/086 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade.",
+      "photo_on_file": true,
+      "photo": "photos/roxies-performance-cri-121-086-front.jpg",
+      "photo_back": "photos/roxies-performance-cri-121-086-back.jpg",
+      "photos": [
+        {
+          "label": "Roxie's Performance, Chaos Rising #121/086",
+          "front": "photos/roxies-performance-cri-121-086-front.jpg",
+          "back": "photos/roxies-performance-cri-121-086-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (CRI 121/086 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ],
+      "status": "Sell",
+      "sell_as": "Single",
+      "market_usd": 14.3,
+      "suggested_list_usd": 27.99,
+      "suggested_list_status": "approved by owner 2026-12-03 1:07 PM CT",
+      "stripe_link": "",
+      "sold": false,
+      "source_url": "https://www.pricecharting.com/game/pokemon-chaos-rising/roxie%27s-performance-121"
+    },
+    {
+      "id": "scizor-ir-obf-205-197",
+      "card": "Scizor (illustration rare)",
+      "set_number": "Obsidian Flames, #205/197",
+      "qty": 1,
+      "condition": "In a sleeve and toploader. Front looks clean in the photo (OBF 205/197 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade.",
+      "photo_on_file": true,
+      "photo": "photos/scizor-ir-obf-205-197-front.jpg",
+      "photo_back": "photos/scizor-ir-obf-205-197-back.jpg",
+      "photos": [
+        {
+          "label": "Scizor (illustration rare), Obsidian Flames #205/197",
+          "front": "photos/scizor-ir-obf-205-197-front.jpg",
+          "back": "photos/scizor-ir-obf-205-197-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (OBF 205/197 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ],
+      "status": "Sell",
+      "sell_as": "Single",
+      "market_usd": 12.2,
+      "suggested_list_usd": 25.99,
+      "suggested_list_status": "approved by owner 2026-12-03 1:07 PM CT",
+      "stripe_link": "",
+      "sold": false,
+      "source_url": "https://www.pricecharting.com/game/pokemon-obsidian-flames/scizor-205"
     }
   ],
   "bundles": [
@@ -55,7 +125,23 @@
       "suggested_list_usd": 17.99,
       "note": "One shipping cost for the pair.",
       "stripe_link": "",
-      "sold": false
+      "sold": false,
+      "photos": [
+        {
+          "label": "Rayquaza V, Crown Zenith #100",
+          "front": null,
+          "back": null,
+          "condition": "No photo on file, so no condition line from a picture."
+        },
+        {
+          "label": "Zeraora VMAX, Crown Zenith #54",
+          "front": "photos/zeraora-vmax-crz-054-159-front.jpg",
+          "back": "photos/zeraora-vmax-crz-054-159-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (#054/159 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ],
+      "photo": null,
+      "photo_caption": "These photos show Zeraora VMAX, Crown Zenith #54, only. A photo of Rayquaza V, Crown Zenith #100, isn't up yet."
     },
     {
       "id": "bundle-low-price-raw-mailer",
@@ -71,7 +157,39 @@
       "suggested_list_usd": 19.99,
       "note": "One shipping cost for five low-price raws.",
       "stripe_link": "",
-      "sold": false
+      "sold": false,
+      "photos": [
+        {
+          "label": "Shaymin V, Brilliant Stars #13",
+          "front": "photos/shaymin-v-brs-013-172-front.jpg",
+          "back": "photos/shaymin-v-brs-013-172-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (#013/172 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Rotom V, Lost Origin #58",
+          "front": "photos/rotom-v-lor-058-196-front.jpg",
+          "back": "photos/rotom-v-lor-058-196-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (#058/196 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Armarouge ex, Promo #125",
+          "front": "photos/armarouge-ex-svp-125-front.jpg",
+          "back": "photos/armarouge-ex-svp-125-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (SVP 125 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Kyurem ex, Black Bolt #157",
+          "front": "photos/kyurem-ex-blk-157-086-front.jpg",
+          "back": "photos/kyurem-ex-blk-157-086-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (#157/086 readable). This is the Black Bolt Kyurem, not the Surging Sparks Black Kyurem. Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Iron Crown ex, Temporal Forces #191",
+          "front": "photos/iron-crown-ex-tef-191-162-front.jpg",
+          "back": "photos/iron-crown-ex-tef-191-162-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (#191/162 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ]
     },
     {
       "id": "bundle-paldea-evolved-ex",
@@ -95,7 +213,27 @@
         }
       ],
       "note": "Two options: Chi-Yu plus one Ting-Lu, or Chi-Yu plus both Ting-Lu.",
-      "sold": false
+      "sold": false,
+      "photos": [
+        {
+          "label": "Chi-Yu ex, Paldea Evolved #234",
+          "front": "photos/chi-yu-ex-pal-234-193-front.jpg",
+          "back": "photos/chi-yu-ex-pal-234-193-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (#234/193 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Ting-Lu ex, Paldea Evolved #263 (first copy)",
+          "front": "photos/ting-lu-ex-pal-263-193-front.jpg",
+          "back": "photos/ting-lu-ex-pal-263-193-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (#263/193, special illustration). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Ting-Lu ex, Paldea Evolved #263 (second copy)",
+          "front": "photos/ting-lu-ex-pal-263-193-copy2-front.jpg",
+          "back": "photos/ting-lu-ex-pal-263-193-copy2-back.jpg",
+          "condition": "A separate copy of the same printing. In a sleeve and toploader. Front looks clean in the photo (#263/193). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ]
     },
     {
       "id": "bundle-four-mid-raws",
@@ -108,8 +246,215 @@
       ],
       "combined_market_usd": 32.73,
       "suggested_list_usd": 49.99,
-      "photo": "photos/zamazenta-v-tg22-tg30-raw-2026-12-03.jpg",
-      "photo_caption": "Front of the Zamazenta V TG22/TG30 in this bundle, in a toploader, photographed 2026-12-03. The other three cards do not yet have photos on file.",
+      "photo": null,
+      "note": "One shipping cost for the four cards.",
+      "stripe_link": "",
+      "sold": false,
+      "photos": [
+        {
+          "label": "Zamazenta V, Astral Radiance TG22/TG30",
+          "front": "photos/zamazenta-v-tg22-tg30-front.jpg",
+          "back": "photos/zamazenta-v-tg22-tg30-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (TG22/TG30 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Oricorio ex, Promo #24",
+          "front": "photos/oricorio-ex-mep-024-front.jpg",
+          "back": "photos/oricorio-ex-mep-024-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (MEP 024 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Arceus VSTAR, 30th Celebration #123",
+          "front": "photos/arceus-vstar-celebration-123-172-front.jpg",
+          "back": "photos/arceus-vstar-celebration-123-172-back.jpg",
+          "condition": "In a sleeve and toploader. This is the #123/172 copy with the gold Pikachu celebration stamp, not the rainbow #176. Front looks clean in the photo; edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Skarmory, Surging Sparks #209",
+          "front": "photos/skarmory-ir-ssp-209-191-front.jpg",
+          "back": "photos/skarmory-ir-ssp-209-191-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (#209/191 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ]
+    },
+    {
+      "id": "bundle-urshifu-pair",
+      "name": "Urshifu pair",
+      "cards": [
+        "Rapid Strike Urshifu VMAX, Brilliant Stars TG21/TG30",
+        "Single Strike Urshifu VMAX, Battle Styles #086/163"
+      ],
+      "combined_market_usd": 12.76,
+      "suggested_list_usd": 25.99,
+      "suggested_list_status": "approved by owner 2026-12-03 1:07 PM CT",
+      "photos": [
+        {
+          "label": "Rapid Strike Urshifu VMAX, Brilliant Stars TG21/TG30",
+          "front": "photos/rapid-strike-urshifu-vmax-tg21-tg30-front.jpg",
+          "back": "photos/rapid-strike-urshifu-vmax-tg21-tg30-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (TG21/TG30 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Single Strike Urshifu VMAX, Battle Styles #086/163",
+          "front": "photos/single-strike-urshifu-vmax-bst-086-163-front.jpg",
+          "back": "photos/single-strike-urshifu-vmax-bst-086-163-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (BST 086/163 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ],
+      "note": "One shipping cost for the pair.",
+      "stripe_link": "",
+      "sold": false
+    },
+    {
+      "id": "bundle-gardevoir-pair",
+      "name": "Gardevoir pair",
+      "cards": [
+        "Mega Gardevoir ex, Mega Evolution promo #032",
+        "Gardevoir VMAX, Champion's Path #017/073"
+      ],
+      "combined_market_usd": 9.77,
+      "suggested_list_usd": 22.99,
+      "suggested_list_status": "approved by owner 2026-12-03 1:07 PM CT",
+      "photos": [
+        {
+          "label": "Mega Gardevoir ex, Mega Evolution promo #032",
+          "front": "photos/mega-gardevoir-ex-mep-032-front.jpg",
+          "back": "photos/mega-gardevoir-ex-mep-032-back.jpg",
+          "condition": "In a sleeve and toploader. Printing confirmed as MEP 032. Front looks clean in the photo. Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Gardevoir VMAX, Champion's Path #017/073",
+          "front": "photos/gardevoir-vmax-cpa-017-073-front.jpg",
+          "back": "photos/gardevoir-vmax-cpa-017-073-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (017/073 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ],
+      "note": "One shipping cost for the pair.",
+      "stripe_link": "",
+      "sold": false
+    },
+    {
+      "id": "bundle-four-mid-raws-set-2",
+      "name": "Four mid raws, set 2",
+      "cards": [
+        "Lucario VSTAR, SWSH291 promo",
+        "Vanillish, White Flare #112/086",
+        "Machamp VMAX, Astral Radiance #073/189",
+        "Kangaskhan ex, Scarlet & Violet 151 #190/165"
+      ],
+      "combined_market_usd": 32.7,
+      "suggested_list_usd": 49.99,
+      "suggested_list_status": "approved by owner 2026-12-03 1:07 PM CT",
+      "photos": [
+        {
+          "label": "Lucario VSTAR, SWSH291 promo",
+          "front": "photos/lucario-vstar-swsh291-front.jpg",
+          "back": "photos/lucario-vstar-swsh291-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (SWSH291 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Vanillish, White Flare #112/086",
+          "front": "photos/vanillish-wht-112-086-front.jpg",
+          "back": "photos/vanillish-wht-112-086-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (WHT 112/086 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Machamp VMAX, Astral Radiance #073/189",
+          "front": "photos/machamp-vmax-asr-073-189-front.jpg",
+          "back": "photos/machamp-vmax-asr-073-189-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (ASR 073/189 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Kangaskhan ex, Scarlet & Violet 151 #190/165",
+          "front": "photos/kangaskhan-ex-mew-190-165-front.jpg",
+          "back": "photos/kangaskhan-ex-mew-190-165-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (MEW 190/165 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ],
+      "note": "One shipping cost for the four cards.",
+      "stripe_link": "",
+      "sold": false
+    },
+    {
+      "id": "bundle-art-and-promo-four",
+      "name": "Art and promo four",
+      "cards": [
+        "Cynthia's Spiritomb, Ascended Heroes #244/217",
+        "Grookey, Mega Evolution promo #052",
+        "Rotom, Destined Rivals #197/182",
+        "Thundurus, SVP promo #209"
+      ],
+      "combined_market_usd": 15.4,
+      "suggested_list_usd": 29.99,
+      "suggested_list_status": "approved by owner 2026-12-03 1:07 PM CT",
+      "photos": [
+        {
+          "label": "Cynthia's Spiritomb, Ascended Heroes #244/217",
+          "front": "photos/cynthias-spiritomb-asc-244-217-front.jpg",
+          "back": "photos/cynthias-spiritomb-asc-244-217-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (ASC 244/217 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Grookey, Mega Evolution promo #052",
+          "front": "photos/grookey-mep-052-front.jpg",
+          "back": "photos/grookey-mep-052-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (MEP 052 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Rotom, Destined Rivals #197/182",
+          "front": "photos/rotom-ir-dri-197-182-front.jpg",
+          "back": "photos/rotom-ir-dri-197-182-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (DRI 197/182 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Thundurus, SVP promo #209",
+          "front": "photos/thundurus-svp-209-front.jpg",
+          "back": "photos/thundurus-svp-209-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (SVP 209 readable). No Pokémon Center stamp is visible. Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ],
+      "note": "One shipping cost for the four cards.",
+      "stripe_link": "",
+      "sold": false
+    },
+    {
+      "id": "bundle-four-low-price-raws",
+      "name": "Four low-price raws",
+      "cards": [
+        "Serperior V, Silver Tempest #170/195",
+        "Iron Leaves ex, Temporal Forces #186/162",
+        "Mega Latias ex, Mega Evolution #100/132",
+        "Black Kyurem ex, Surging Sparks #048/191"
+      ],
+      "combined_market_usd": 8.28,
+      "suggested_list_usd": 20.99,
+      "suggested_list_status": "approved by owner 2026-12-03 1:07 PM CT",
+      "photos": [
+        {
+          "label": "Serperior V, Silver Tempest #170/195",
+          "front": "photos/serperior-v-sit-170-195-front.jpg",
+          "back": "photos/serperior-v-sit-170-195-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (170/195 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Iron Leaves ex, Temporal Forces #186/162",
+          "front": "photos/iron-leaves-ex-tef-186-162-front.jpg",
+          "back": "photos/iron-leaves-ex-tef-186-162-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (TEF 186/162 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Mega Latias ex, Mega Evolution #100/132",
+          "front": "photos/mega-latias-ex-meg-100-132-front.jpg",
+          "back": "photos/mega-latias-ex-meg-100-132-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (MEG 100/132 readable). Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        },
+        {
+          "label": "Black Kyurem ex, Surging Sparks #048/191",
+          "front": "photos/black-kyurem-ex-ssp-048-191-front.jpg",
+          "back": "photos/black-kyurem-ex-ssp-048-191-back.jpg",
+          "condition": "In a sleeve and toploader. Front looks clean in the photo (SSP 048/191 readable). This is not the Black Bolt Kyurem already in the Low-price raw mailer. Edges, corners, back, and surface were not inspected up close; this is not a grade."
+        }
+      ],
       "note": "One shipping cost for the four cards.",
       "stripe_link": "",
       "sold": false
