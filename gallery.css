@@ -1,0 +1,23 @@
+/* Card Gallery additions. Keep site.css as the shared look. */
+.hero .tagline{font-weight:800;letter-spacing:.02em;margin:.4rem 0 0}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.card-tile{display:flex;flex-direction:column}
+.card-tile .media{background:#e8eef0;border-radius:8px;margin:-.2rem -.2rem 1rem;overflow:hidden;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+.card-tile .media img{width:100%;height:100%;object-fit:cover;object-position:center}
+.card-tile .media .placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;margin:0;border-radius:8px;border:2px dashed #c0392b;background:#fdf2f0;color:#9b2c1f;padding:1rem;font-size:1.05rem;line-height:1.3;box-sizing:border-box}
+.card-tile .meta{font-size:.95rem;margin:0 0 .4rem}
+.card-tile .flag{display:inline-block;font-size:.8rem;font-weight:800;letter-spacing:.02em;background:#1d2b36;color:#fff;padding:.2rem .5rem;border-radius:4px;margin:.2rem 0 .5rem}
+.card-tile .flag.bundle{background:#2f5d62}
+.price-note{font-size:.9rem;margin:.3rem 0 0}
+.empty-state,.offer-box{border:1px solid #dde3e6;border-radius:10px;padding:1.2rem}
+.bundle-list{margin:.4rem 0 .8rem;padding-left:1.1rem}
+/* Keep nav usable on small screens (the main site hides .links under 576px). */
+@media(max-width:576px){
+  .nav-top .links{display:flex;flex-wrap:wrap;gap:.2rem .8rem;margin-top:.4rem}
+  .nav-top .container{flex-wrap:wrap}
+  .nav-top .links a{margin-left:0;font-size:.85rem}
+}
+
+.buy-wrap{margin:.6rem 0 0}
+.buy-btn{display:inline-block;background:#1d2b36;color:#fff;font-weight:800;text-decoration:none;padding:.45rem .8rem;border-radius:6px;font-size:.95rem}
+.buy-btn:hover,.buy-btn:focus{color:#fff;text-decoration:underline}

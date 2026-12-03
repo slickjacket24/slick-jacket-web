@@ -1,0 +1,118 @@
+{
+  "updated": "2026-12-03",
+  "note": "Two singles (Yamper, rainbow Arceus VSTAR #176) and four named bundles. Prices include free tracked shipping (US). Mega Gardevoir ex is omitted: printing unconfirmed.",
+  "shipping": {
+    "included": true,
+    "label": "Free tracked shipping (US)",
+    "amount_built_in_usd": 10.2,
+    "source": "USPS Ground Advantage Retail, Zones 8–9, not over 4 oz, official 2026 list fetched 2026-12-03 from https://www.usps.com/business/prices/2026/s-ground-advantage-retail.csv"
+  },
+  "singles": [
+    {
+      "id": "yamper-shining-fates-sv039",
+      "card": "Yamper",
+      "set_number": "Shining Fates, #SV039",
+      "qty": 1,
+      "condition": "",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Sell",
+      "sell_as": "Single",
+      "market_usd": 16.14,
+      "suggested_list_usd": 29.99,
+      "suggested_list_status": "approved by owner 2026-12-03 11:55 AM CT",
+      "stripe_link": "",
+      "sold": false,
+      "source_url": "https://www.pricecharting.com/game/pokemon-shining-fates/yamper-sv039"
+    },
+    {
+      "id": "arceus-vstar-rainbow-brilliant-stars-176",
+      "card": "Arceus VSTAR (rainbow)",
+      "set_number": "Brilliant Stars, #176",
+      "qty": 1,
+      "condition": "",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Sell",
+      "sell_as": "Single",
+      "market_usd": 14.25,
+      "suggested_list_usd": 27.99,
+      "suggested_list_status": "approved by owner 2026-12-03 11:55 AM CT",
+      "stripe_link": "",
+      "sold": false,
+      "source_url": "https://www.pricecharting.com/game/pokemon-brilliant-stars/arceus-vstar-176"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "bundle-crown-zenith-pair",
+      "name": "Crown Zenith pair",
+      "cards": [
+        "Rayquaza V, Crown Zenith #100",
+        "Zeraora VMAX, Crown Zenith #54"
+      ],
+      "combined_market_usd": 5.8,
+      "suggested_list_usd": 17.99,
+      "note": "One shipping cost for the pair.",
+      "stripe_link": "",
+      "sold": false
+    },
+    {
+      "id": "bundle-low-price-raw-mailer",
+      "name": "Low-price raw mailer",
+      "cards": [
+        "Shaymin V, Brilliant Stars #13",
+        "Rotom V, Lost Origin #58",
+        "Armarouge ex, Promo #125",
+        "Kyurem ex, Black Bolt #157",
+        "Iron Crown ex, Temporal Forces #191"
+      ],
+      "combined_market_usd": 7.51,
+      "suggested_list_usd": 19.99,
+      "note": "One shipping cost for five low-price raws.",
+      "stripe_link": "",
+      "sold": false
+    },
+    {
+      "id": "bundle-paldea-evolved-ex",
+      "name": "Paldea Evolved ex",
+      "cards": [
+        "Chi-Yu ex, Paldea Evolved #234",
+        "Ting-Lu ex, Paldea Evolved #263"
+      ],
+      "options": [
+        {
+          "label": "Chi-Yu plus one Ting-Lu",
+          "combined_market_usd": 13.92,
+          "suggested_list_usd": 27.99,
+          "stripe_link": ""
+        },
+        {
+          "label": "Chi-Yu plus both Ting-Lu",
+          "combined_market_usd": 23.92,
+          "suggested_list_usd": 39.99,
+          "stripe_link": ""
+        }
+      ],
+      "note": "Two options: Chi-Yu plus one Ting-Lu, or Chi-Yu plus both Ting-Lu.",
+      "sold": false
+    },
+    {
+      "id": "bundle-four-mid-raws",
+      "name": "Four mid raws",
+      "cards": [
+        "Zamazenta V, Astral Radiance Trainer Gallery TG22/TG30",
+        "Oricorio ex, Promo #24",
+        "Arceus VSTAR, 30th Celebration #123",
+        "Skarmory, Surging Sparks #209"
+      ],
+      "combined_market_usd": 32.73,
+      "suggested_list_usd": 49.99,
+      "photo": "photos/zamazenta-v-tg22-tg30-raw-2026-12-03.jpg",
+      "photo_caption": "Front of the Zamazenta V TG22/TG30 in this bundle, in a toploader, photographed 2026-12-03. The other three cards do not yet have photos on file.",
+      "note": "One shipping cost for the four cards.",
+      "stripe_link": "",
+      "sold": false
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "updated": "2026-12-03",
+  "note": "Display only. These graded cards are not for sale. Real photos will replace the placeholders; no stock or official Pokémon art is used.",
+  "items": [
+    {
+      "id": "pikachu-mcdonald-s-japanese-mcdonald-s-promo-m-p-020-2025",
+      "card": "Pikachu (McDonald's)",
+      "set_number": "Japanese McDonald's promo / M-P, #020 (2025)",
+      "qty": 1,
+      "grade_or_condition": "PSA 9",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "conkeldurr-v-full-art-pok-mon-go-2022-073",
+      "card": "Conkeldurr V (full art)",
+      "set_number": "Pokémon GO (2022), #073",
+      "qty": 1,
+      "grade_or_condition": "PSA 10",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "team-rocket-s-dugtrio-art-rare-japanese-mega-dream-ex-m2a-2025-206",
+      "card": "Team Rocket's Dugtrio (art rare)",
+      "set_number": "Japanese Mega Dream ex (M2a, 2025), #206",
+      "qty": 1,
+      "grade_or_condition": "PSA 8",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "exeggutor-art-rare-japanese-mega-brave-m1l-2025-066",
+      "card": "Exeggutor (art rare)",
+      "set_number": "Japanese Mega Brave (M1L, 2025), #066",
+      "qty": 1,
+      "grade_or_condition": "PSA 10",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "mega-hawlucha-ex-mega-attack-rare-ascended-heroes-en-2026-268",
+      "card": "Mega Hawlucha ex (Mega Attack Rare)",
+      "set_number": "Ascended Heroes (EN, 2026), #268",
+      "qty": 1,
+      "grade_or_condition": "PSA 10",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "professor-oak-holo-tcg-classic-venusaur-deck-2023-24",
+      "card": "Professor Oak (holo)",
+      "set_number": "TCG Classic Venusaur deck (2023), #24",
+      "qty": 1,
+      "grade_or_condition": "CGC 9",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "stufful-art-rare-japanese-mega-symphonia-2025-75",
+      "card": "Stufful (art rare)",
+      "set_number": "Japanese Mega Symphonia (2025), #75",
+      "qty": 1,
+      "grade_or_condition": "CGC 10",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "basic-lightning-energy-2023-exact-set-not-given-on-the-nov-26-list",
+      "card": "Basic Lightning Energy",
+      "set_number": "(2023); set and card number to be confirmed",
+      "qty": 1,
+      "grade_or_condition": "CGC 9",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "wugtrio-japanese-shiny-treasure-ex-2023-338",
+      "card": "Wugtrio",
+      "set_number": "Japanese Shiny Treasure ex (2023), #338",
+      "qty": 1,
+      "grade_or_condition": "CGC 10",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "gardevoir-2022-set-and-number-not-given-on-the-nov-26-list",
+      "card": "Gardevoir",
+      "set_number": "(2022); set and card number to be confirmed",
+      "qty": 1,
+      "grade_or_condition": "CGC 9",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "zamazenta-v-gold-sword-shield-2020-gold-secret-likely-212-not-printed-on-the-nov",
+      "card": "Zamazenta V (gold)",
+      "set_number": "Sword & Shield (2020); card number to be confirmed",
+      "qty": 1,
+      "grade_or_condition": "",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    },
+    {
+      "id": "ultra-ball-ascended-heroes-2026-number-not-given-pricecharting-has-213-reverse-2",
+      "card": "Ultra Ball",
+      "set_number": "Ascended Heroes (2026); card number to be confirmed",
+      "qty": 1,
+      "grade_or_condition": "",
+      "photo_on_file": false,
+      "photo": null,
+      "status": "Display",
+      "display_only": true,
+      "for_sale": false
+    }
+  ]
+}

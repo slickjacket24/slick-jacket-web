@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slick Jacket Card Gallery | Collect it. Display it. Own it.</title>
+<meta name="description" content="Slick Jacket Card Gallery sells raw Pokémon cards as two singles and four fixed named bundles, with free tracked US shipping included. Offers are welcome. Graded cards shown here are a personal collection and are not for sale.">
+<link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="gallery.css">
+<link rel="icon" href="favicon.ico">
+</head><body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav class="nav-top py-3"><div class="container d-flex justify-content-between align-items-center"><a href="#top">Slick Jacket Card Gallery</a><div class="links"><a href="#collection">The Collection</a><a href="#for-sale">For Sale</a><a href="#faq">FAQ</a><a href="https://slickjacket24.github.io/slick-jacket-web/">Web Rescue</a></div></div></nav>
+<main id="main">
+<header class="hero" id="top"><div class="container">
+<h1>Slick Jacket Card Gallery</h1>
+<p class="tagline lead mt-2">Collect it. Display it. Own it.</p>
+<p class="lead mt-3 mb-0">A personal wall of graded cards, and a small list of raw cards from the same collection that are available and open to offers.</p>
+</div></header>
+
+<section id="collection"><div class="container">
+<h2>The Collection</h2>
+<p>These graded cards are on display as a personal collection. They are not for sale. Real photos of each slab will replace the placeholders. No stock images and no official Pokémon art or logos are used as branding or as stand-in photos.</p>
+<div id="collection-grid" class="grid-cards"></div>
+<noscript><p>The collection list is in <a href="data/collection.json">data/collection.json</a>.</p></noscript>
+</div></section>
+
+<section id="for-sale" class="alt"><div class="container">
+<h2>For Sale</h2>
+<p>Two raws are listed as singles, and four named bundles group some of the cheaper raws, each with one shipping cost built in. Other raws from the collection are not listed yet.</p>
+<p>Prices include free tracked shipping in the US and the payment fee. Bundles are fixed named sets, never a random pack.</p>
+<p class="mb-4">Open to offers: <a href="mailto:slickjacketweb@mail.grokbot.com?subject=Card%20Gallery%20offer">email Slick Jacket Card Gallery</a> at the address below; if an offer is accepted, a one-time payment link is sent at the agreed price.</p>
+<p class="mb-4">The offer inbox is <a href="mailto:slickjacketweb@mail.grokbot.com?subject=Card%20Gallery%20offer">slickjacketweb@mail.grokbot.com</a>.</p>
+
+<h3 class="h5">Singles</h3>
+<div id="sale-singles" class="grid-cards mb-4"></div>
+<h3 class="h5">Named bundles</h3>
+<div id="sale-bundles" class="grid-cards"></div>
+<noscript><p>The for-sale list is in <a href="data/for-sale.json">data/for-sale.json</a>.</p></noscript>
+</div></section>
+
+<section id="faq"><div class="container">
+<h2>FAQ</h2>
+<h3 class="h5 mt-4">How is condition described?</h3>
+<p>Honestly, from a real photo of the actual card. Raw cards are ungraded, and a listing does not claim a grade. If a side of the card was not photographed, the listing says so.</p>
+<h3 class="h5 mt-4">What about shipping?</h3>
+<p>Free tracked shipping (US).</p>
+<h3 class="h5 mt-4">Do you take offers?</h3>
+<p>Open to offers: email Slick Jacket Card Gallery at the address below; if an offer is accepted, a one-time payment link is sent at the agreed price.</p>
+<p>The offer inbox is <a href="mailto:slickjacketweb@mail.grokbot.com?subject=Card%20Gallery%20offer">slickjacketweb@mail.grokbot.com</a>.</p>
+<h3 class="h5 mt-4">Are the prices final?</h3>
+<p>Yes. The prices shown include free tracked shipping in the US.</p>
+<p class="mt-4 mb-0">Not affiliated with or endorsed by The Pokémon Company, Nintendo, Game Freak or Creatures.</p>
+<p class="mt-2 mb-0">Made with AI tools by a real person.</p>
+</div></section>
+</main>
+<footer><div class="container">
+<p class="mb-1" id="footer-email">Slick Jacket Card Gallery &middot; <a href="mailto:slickjacketweb@mail.grokbot.com">slickjacketweb@mail.grokbot.com</a> &middot; &copy; 2026</p>
+<p class="mb-1"><a href="https://slickjacket24.github.io/slick-jacket-web/">Slick Jacket Web Rescue</a></p>
+<p class="mb-1">Made with AI tools by a real person.</p>
+<p class="mb-1">Not affiliated with or endorsed by The Pokémon Company, Nintendo, Game Freak or Creatures. No Pokémon logos or official art are used as Slick Jacket branding.</p>
+<p class="mb-0 small">Built from the Start Bootstrap Creative template (MIT License).</p>
+</div></footer>
+<script>
+function money(n){
+  if(n == null) return '';
+  var x = Number(n);
+  if(Number.isInteger(x)) return '$' + x.toFixed(0);
+  return '$' + x.toFixed(2);
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+function buyButton(url, label){
+  if(!url || String(url).indexOf('https://buy.stripe.com/') !== 0) return '';
+  return '<p class="buy-wrap"><a class="buy-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a></p>';
+}
+function mediaBlock(item, alt){
+  if(item.photo){
+    return '<div class="media"><img src="'+item.photo+'" alt="'+alt+'"></div>';
+  }
+  return '<div class="media"><div class="placeholder">photo coming</div></div>';
+}
+function renderCollection(data){
+  var root = document.getElementById('collection-grid');
+  data.items.forEach(function(item){
+    var grade = item.grade_or_condition ? item.grade_or_condition : 'grade not yet on file';
+    var tile = document.createElement('article');
+    tile.className = 'card card-tile';
+    tile.innerHTML =
+      mediaBlock(item, '') +
+      '<h3 class="h6">'+item.card+'</h3>' +
+      '<p class="meta">'+item.set_number+'</p>' +
+      '<p class="meta">'+grade+'</p>' +
+      '<p class="flag">Display only — not for sale</p>';
+    var img = tile.querySelector('img');
+    if(img) img.alt = 'Photo of this card, '+item.card;
+    root.appendChild(tile);
+  });
+}
+function saleTile(item){
+  var alt = item.photo_caption || (item.photo
+    ? ('Front of this '+item.card+' in a toploader, photographed 2026-12-03')
+    : '');
+  var media = item.photo
+    ? '<div class="media"><img src="'+item.photo+'" alt="'+alt+'"></div>'
+    : '<div class="media"><div class="placeholder">photo coming</div></div>';
+  if (item.photo_caption) {
+    media += '<p class="meta">' + item.photo_caption + '</p>';
+  }
+  var tile = document.createElement('article');
+  tile.className = 'card card-tile';
+  tile.innerHTML =
+    media +
+    '<h3 class="h6">'+item.card+'</h3>' +
+    '<p class="meta">'+item.set_number+'</p>' +
+    '<div class="price">'+money(item.suggested_list_usd)+'</div>' +
+    '<p class="price-note">Free tracked shipping (US) included.</p>' +
+    buyButton(item.stripe_link, 'Buy — '+money(item.suggested_list_usd));
+  return tile;
+}
+function renderSale(data){
+  var sroot = document.getElementById('sale-singles');
+  (data.singles || []).forEach(function(item){ sroot.appendChild(saleTile(item)); });
+  var broot = document.getElementById('sale-bundles');
+  (data.bundles || []).forEach(function(b){
+    var lis = b.cards.map(function(c){ return '<li>'+c+'</li>'; }).join('');
+    var price = '';
+    if(b.options && b.options.length){
+      price = b.options.map(function(opt){
+        return '<div class="price">'+money(opt.suggested_list_usd)+'</div>' +
+          '<p class="price-note">'+opt.label+' — Free tracked shipping (US) included (one shipping cost for the set).</p>' +
+          buyButton(opt.stripe_link, 'Buy '+opt.label+' — '+money(opt.suggested_list_usd));
+      }).join('');
+    } else {
+      price = '<div class="price">'+money(b.suggested_list_usd)+'</div>' +
+        '<p class="price-note">Free tracked shipping (US) included (one shipping cost for the set).</p>' +
+        buyButton(b.stripe_link, 'Buy — '+money(b.suggested_list_usd));
+    }
+    var media = b.photo
+      ? '<div class="media"><img src="'+b.photo+'" alt="'+(b.photo_caption || ('Photo for '+b.name))+'"></div>'
+      : '<div class="media"><div class="placeholder">photo coming</div></div>';
+    if (b.photo_caption) {
+      media += '<p class="meta">' + b.photo_caption + '</p>';
+    }
+    var tile = document.createElement('article');
+    tile.className = 'card card-tile';
+    tile.innerHTML =
+      media +
+      '<h3 class="h6">'+b.name+'</h3>' +
+      '<p class="flag">Named set, not random</p>' +
+      '<ul class="bundle-list">'+lis+'</ul>' +
+      price +
+      (b.note ? '<p class="meta">'+b.note+'</p>' : '');
+    broot.appendChild(tile);
+  });
+}
+Promise.all([
+  fetch('data/collection.json').then(function(r){ if(!r.ok) throw new Error('collection '+r.status); return r.json(); }),
+  fetch('data/for-sale.json').then(function(r){ if(!r.ok) throw new Error('for-sale '+r.status); return r.json(); })
+]).then(function(res){
+  renderCollection(res[0]);
+  renderSale(res[1]);
+  document.body.setAttribute('data-gallery-loaded','1');
+}).catch(function(err){
+  document.getElementById('collection-grid').innerHTML = '<p class="placeholder">The collection data could not be loaded.</p>';
+  document.body.setAttribute('data-gallery-error', String(err));
+});
+</script>
+</body></html>
