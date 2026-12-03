@@ -71,6 +71,10 @@ function buyButton(url, label){
   if(!url || String(url).indexOf('https://buy.stripe.com/') !== 0) return '';
   return '<p class="buy-wrap"><a class="buy-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a></p>';
 }
+function soldOrBuy(sold, url, label){
+  if(sold) return '<p class="sold-label">Sold</p>';
+  return buyButton(url, label);
+}
 function mediaBlock(item, alt){
   if(item.photo){
     return '<div class="media"><img src="'+item.photo+'" alt="'+alt+'"></div>';
@@ -112,7 +116,7 @@ function saleTile(item){
     '<p class="meta">'+item.set_number+'</p>' +
     '<div class="price">'+money(item.suggested_list_usd)+'</div>' +
     '<p class="price-note">Free tracked shipping (US) included.</p>' +
-    buyButton(item.stripe_link, 'Buy — '+money(item.suggested_list_usd));
+    soldOrBuy(item.sold, item.stripe_link, 'Buy — '+money(item.suggested_list_usd));
   return tile;
 }
 function renderSale(data){
@@ -126,12 +130,12 @@ function renderSale(data){
       price = b.options.map(function(opt){
         return '<div class="price">'+money(opt.suggested_list_usd)+'</div>' +
           '<p class="price-note">'+opt.label+' — Free tracked shipping (US) included (one shipping cost for the set).</p>' +
-          buyButton(opt.stripe_link, 'Buy '+opt.label+' — '+money(opt.suggested_list_usd));
+          soldOrBuy(opt.sold || b.sold, opt.stripe_link, 'Buy '+opt.label+' — '+money(opt.suggested_list_usd));
       }).join('');
     } else {
       price = '<div class="price">'+money(b.suggested_list_usd)+'</div>' +
         '<p class="price-note">Free tracked shipping (US) included (one shipping cost for the set).</p>' +
-        buyButton(b.stripe_link, 'Buy — '+money(b.suggested_list_usd));
+        soldOrBuy(b.sold, b.stripe_link, 'Buy — '+money(b.suggested_list_usd));
     }
     var media = b.photo
       ? '<div class="media"><img src="'+b.photo+'" alt="'+(b.photo_caption || ('Photo for '+b.name))+'"></div>'
