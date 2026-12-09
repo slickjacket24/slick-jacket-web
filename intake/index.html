@@ -486,9 +486,9 @@
     .form-status {
       margin: 0 0 16px;
       padding: 13px 15px;
-      border: 1px solid var(--error);
+      border: 1px solid var(--accent);
       border-radius: 10px;
-      color: var(--error);
+      color: var(--text);
       font-size: 14px;
     }
 
@@ -1122,9 +1122,10 @@
     "use strict";
 
     // CONFIGURATION
-    // Leave blank for local testing.
-    // Set to a trusted HTTPS JSON intake endpoint when ready.
-    const FORM_ENDPOINT = "https://web-rescue-intake-private-11051871.base44.app/api/intake-submit";
+    // Submitting opens the visitor's own email app with a message to this address,
+    // with the form answers filled in. Nothing is sent by the page itself.
+    const INTAKE_EMAIL = "slickjacketweb@mail.grokbot.com";
+    const INTAKE_SUBJECT = "Web Rescue intake";
 
     const TEST_STORAGE_KEY = "webRescueIntakeTest";
 
@@ -1143,8 +1144,6 @@
     const consentInput = document.getElementById("consent");
     const counter = document.getElementById("details-counter");
 
-    let isSubmitting = false;
-    let hasSubmitted = false;
 
     document.getElementById("copyright-year").textContent =
       new Date().getFullYear();
@@ -1411,60 +1410,8 @@
       };
     }
 
-    function setSubmitting(value) {
-      isSubmitting = value;
-      submitButton.disabled = value;
-      submitButton.setAttribute("aria-busy", String(value));
-
-      submitLabel.textContent = value
-        ? "Sending..."
-        : "Send for my free check";
-    }
-
     function clearStatus() {
       statusBox.replaceChildren();
-    }
-
-    function showUnableToSend() {
-      clearStatus();
-
-      const message = document.createElement("p");
-      message.style.margin = "0";
-      message.append(
-        "This form isn't able to send your request yet. Please email "
-      );
-
-      const link = document.createElement("a");
-      link.href = "mailto:slickjacketweb@mail.grokbot.com";
-      link.textContent = "slickjacketweb@mail.grokbot.com";
-      message.append(link);
-      message.append(" instead.");
-
-      statusBox.append(message);
-      statusBox.focus();
-    }
-
-    function showSubmissionError() {
-      clearStatus();
-
-      const message = document.createElement("p");
-      message.textContent =
-        "Something went wrong while sending your request. " +
-        "Your answers are still here. Please try again, or email slickjacketweb@mail.grokbot.com.";
-
-      message.style.margin = "0";
-
-      const retry = document.createElement("button");
-      retry.type = "button";
-      retry.className = "retry-button";
-      retry.textContent = "Try sending again";
-
-      retry.addEventListener("click", () => {
-        form.requestSubmit();
-      });
-
-      statusBox.append(message, retry);
-      statusBox.focus();
     }
 
     function addSummaryItem(label, value) {
@@ -1477,52 +1424,49 @@
       summary.append(dt, dd);
     }
 
-    function showSuccess(payload) {
-      hasSubmitted = true;
-
-      summary.replaceChildren();
-
-      addSummaryItem("Name", payload.name);
-
-      if (payload.businessName) {
-        addSummaryItem("Business", payload.businessName);
-      }
-
-      addSummaryItem("Reply email", payload.email);
-      addSummaryItem("Website", payload.website);
-
-      addSummaryItem(
-        "Issues",
-        payload.issues.length
+    function buildMailto(payload) {
+      const lines = [
+        "Name: " + payload.name,
+        "Business: " + (payload.businessName || "Not provided"),
+        "Reply email: " + payload.email,
+        "Website: " + (payload.website || "Not provided"),
+        "What's wrong: " + (payload.issues.length
           ? payload.issues.join(", ")
-          : "Described below"
-      );
+          : "Described below"),
+        "Details: " + payload.details,
+        "Pages: " + (payload.pages || "Not provided"),
+        "How soon: " + payload.timeline,
+        "Platform: " + payload.platform,
+        "Permission: I own this site or have permission to request changes to it."
+      ];
 
-      addSummaryItem("Details", payload.details);
-
-      if (payload.pages) {
-        addSummaryItem("Pages", payload.pages);
-      }
-
-      addSummaryItem("Timeline", payload.timeline);
-      addSummaryItem("Platform", payload.platform);
-
-      formCard.hidden = true;
-      successCard.hidden = false;
-
-      successCard.focus({ preventScroll: true });
-      successCard.scrollIntoView({
-        behavior: window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches ? "auto" : "smooth",
-        block: "start"
-      });
+      return "mailto:" + INTAKE_EMAIL +
+        "?subject=" + encodeURIComponent(INTAKE_SUBJECT) +
+        "&body=" + encodeURIComponent(lines.join("\r\n"));
     }
 
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
+    function showEmailDraft(payload, mailtoUrl) {
+      clearStatus();
 
-      if (isSubmitting || hasSubmitted) return;
+      const message = document.createElement("p");
+      message.style.margin = "0";
+      message.append(
+        "Your email app should open with your details filled in. " +
+        "Press send there to send it to us. If it didn't open, use "
+      );
+
+      const link = document.createElement("a");
+      link.href = mailtoUrl;
+      link.textContent = "this email link";
+      message.append(link);
+      message.append(", or write to " + INTAKE_EMAIL + ".");
+
+      statusBox.append(message);
+      statusBox.focus();
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
 
       // Silently ignore automated spam submissions.
       const honeypot = document.getElementById(
@@ -1538,39 +1482,11 @@
       if (!validateForm()) return;
 
       const payload = buildPayload();
+      const mailtoUrl = buildMailto(payload);
 
-      setSubmitting(true);
+      showEmailDraft(payload, mailtoUrl);
 
-      try {
-        if (FORM_ENDPOINT.trim()) {
-          const response = await fetch(FORM_ENDPOINT.trim(), {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload),
-            mode: "cors",
-            credentials: "omit",
-            cache: "no-store",
-            redirect: "error"
-          });
-
-          if (!response.ok) {
-            throw new Error("Submission failed");
-          }
-
-          showSuccess(payload);
-
-        } else {
-          showUnableToSend();
-        }
-
-      } catch {
-        showSubmissionError();
-
-      } finally {
-        setSubmitting(false);
-      }
+      window.location.href = mailtoUrl;
     });
   </script>
 </body>
