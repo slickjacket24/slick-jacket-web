@@ -23,3 +23,9 @@ footer{background:#1d2b36;color:#cfd8dc;padding:2rem 0;font-size:.9rem}footer a{
 .nav-top .links a{min-width:44px}
 footer a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 2px;vertical-align:middle}
 footer .small{font-size:14px}
+
+/* 2026-12-10 h36b9: 'What counts as one fix' box beside the $99 */
+.fix-box{background:#f4f6f7;border-left:4px solid #2f5d62;border-radius:6px;padding:.8rem 1rem;margin:.6rem 0 1rem;font-size:.95rem}
+.fix-box h5{font-size:1rem;font-weight:800;color:#1d2b36;margin:0 0 .4rem}
+.fix-box p{margin:.25rem 0}
+.fix-box ul{margin:.2rem 0 .5rem 1.1rem;padding:0}

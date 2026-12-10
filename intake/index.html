@@ -1115,6 +1115,7 @@
       Slick Jacket &middot; Web Rescue
       &middot; <a href="mailto:slickjacketweb@mail.grokbot.com">slickjacketweb@mail.grokbot.com</a>
       &middot; Made with AI tools by a real person.
+      &middot; <a href="../index.html">Back to the home page</a>
     </div>
   </footer>
 
@@ -1122,8 +1123,10 @@
     "use strict";
 
     // CONFIGURATION
-    // Submitting opens the visitor's own email app with a message to this address,
-    // with the form answers filled in. Nothing is sent by the page itself.
+    // Submitting sends the form to our intake receiver (a free Cloudflare Worker that stores it
+    // for the team). If that fails, the visitor gets a ready-to-send email link instead.
+    const INTAKE_ENDPOINT = "https://web-rescue-intake.sebastianmaxwell24.workers.dev/api/intake";
+    const pageOpenedAt = Date.now();
     const INTAKE_EMAIL = "slickjacketweb@mail.grokbot.com";
     const INTAKE_SUBJECT = "Web Rescue intake";
 
@@ -1451,21 +1454,35 @@
       const message = document.createElement("p");
       message.style.margin = "0";
       message.append(
-        "Your email app should open with your details filled in. " +
-        "Press send there to send it to us. If it didn't open, use "
+        "We couldn't send that just now, and nothing was lost. " +
+        "Please use "
       );
 
       const link = document.createElement("a");
       link.href = mailtoUrl;
       link.textContent = "this email link";
       message.append(link);
-      message.append(", or write to " + INTAKE_EMAIL + ".");
+      message.append(" (it opens your email app with your details filled in), or write to " + INTAKE_EMAIL + ".");
 
       statusBox.append(message);
       statusBox.focus();
     }
 
-    form.addEventListener("submit", event => {
+    function showSuccess(payload) {
+      summary.replaceChildren();
+      addSummaryItem("Name", payload.name);
+      addSummaryItem("Business", payload.businessName);
+      addSummaryItem("Reply email", payload.email);
+      addSummaryItem("Website", payload.website);
+      addSummaryItem("What's wrong", payload.issues.length ? payload.issues.join(", ") : "Described in your details");
+      addSummaryItem("Details", payload.details);
+      formCard.hidden = true;
+      successCard.hidden = false;
+      successCard.focus();
+      successCard.scrollIntoView({ block: "start" });
+    }
+
+    form.addEventListener("submit", async event => {
       event.preventDefault();
 
       // Silently ignore automated spam submissions.
@@ -1484,9 +1501,38 @@
       const payload = buildPayload();
       const mailtoUrl = buildMailto(payload);
 
-      showEmailDraft(payload, mailtoUrl);
+      submitButton.disabled = true;
+      submitLabel.textContent = "Sending...";
 
-      window.location.href = mailtoUrl;
+      try {
+        const response = await fetch(INTAKE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...payload,
+            companyWebsiteCheck: honeypot.value,
+            elapsedMs: Date.now() - pageOpenedAt
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok && result.ok) {
+          showSuccess(payload);
+          return;
+        }
+        if (result.error === "too_fast") {
+          clearStatus();
+          statusBox.append("That went a little fast. Please check your answers and press send again.");
+          statusBox.focus();
+          return;
+        }
+        showEmailDraft(payload, mailtoUrl);
+      } catch (err) {
+        showEmailDraft(payload, mailtoUrl);
+      } finally {
+        submitButton.disabled = false;
+        submitLabel.textContent = "Send for my free check";
+      }
     });
   </script>
 </body>
