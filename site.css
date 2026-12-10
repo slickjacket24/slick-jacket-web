@@ -29,3 +29,6 @@ footer .small{font-size:14px}
 .fix-box h5{font-size:1rem;font-weight:800;color:#1d2b36;margin:0 0 .4rem}
 .fix-box p{margin:.25rem 0}
 .fix-box ul{margin:.2rem 0 .5rem 1.1rem;padding:0}
+
+/* 2026-12-10 h36b9 WR SEO: brand H1 with the friendly line as a subline */
+.hero .hero-sub{font-weight:800;font-size:clamp(1.25rem,3.2vw,1.7rem);line-height:1.25;margin:.15rem 0 .9rem;color:#fff}
