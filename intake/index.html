@@ -12,6 +12,7 @@
   <meta property="og:title" content="Web Rescue | Slick Jacket">
   <meta property="og:description" content="Tell us what's wrong with your site. We'll take a free look first. Website fixes for $99 flat, with your approval.">
 
+  <link rel="stylesheet" href="../fonts.css">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317191b'/%3E%3Cpath d='M35 7 16 35h15l-3 22 21-32H34z' fill='%23e5ad51'/%3E%3C/svg%3E">
 
   <style>
@@ -80,6 +81,15 @@
       width: min(100% - 32px, 680px);
       margin-inline: auto;
     }
+
+    /* 2026-12-10 h36b9: shared site header and menu (FE look 2 optional note), same look as the home page nav-top. The dark form below is unchanged. */
+    .site-nav { background: #1d2b36; border-bottom: 1px solid rgba(255,255,255,.12); padding: 0; font-family: 'Nunito Sans', system-ui, sans-serif; }
+    .site-nav-inner { width: min(100% - 48px, 1320px); margin-inline: auto; display: flex; justify-content: space-between; align-items: center; padding: 16px 0; }
+    .site-nav a { color: #fff; text-decoration: none; font-weight: 700; display: inline-block; padding: 10px 0; line-height: 24px; }
+    .site-nav-links { display: flex; flex-wrap: wrap; }
+    .site-nav-links a { font-weight: 600; margin-left: 1rem; font-size: .95rem; opacity: .9; min-width: 44px; }
+    .site-nav a:hover { text-decoration: underline; }
+    @media (max-width: 576px) { .site-nav-inner { flex-wrap: wrap; } .site-nav-links { width: 100%; } .site-nav-links a { margin-left: 0; margin-right: .75rem; } }
 
     .site-header {
       padding: 25px 0;
@@ -682,19 +692,12 @@
 </head>
 
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="brand" aria-label="Slick Jacket">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
-            <path d="M13 2 4 13h8l-1 9 9-13h-8l1-7Z"
-              fill="currentColor"/>
-          </svg>
-        </span>
-        Slick Jacket
-      </div>
+  <nav class="site-nav" aria-label="Site">
+    <div class="site-nav-inner">
+      <a class="site-nav-brand" href="../index.html">Slick Jacket Web Rescue</a>
+      <div class="site-nav-links"><a href="../index.html#fix">$99 fixes</a><a href="../index.html#services">Services</a><a href="../index.html#check">Free check</a><a href="../index.html#website-care">Website Care</a><a href="../index.html#faq">FAQ</a><a href="../index.html#contact">Contact</a></div>
     </div>
-  </header>
+  </nav>
 
   <main class="container">
 
