@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101820">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Free browser games from Slick Jacket Games. Play on desktop or phone. Made by Slick Jacket with AI.">
-  <title>Free Browser Games | Slick Jacket Games</title>
+  <meta name="description" content="Slick Jacket Games: Weird by Design. Free browser games, premium editions, and our flagship Curb Claimers. Play on desktop or phone. Made by Slick Jacket with AI.">
+  <title>Slick Jacket Games | Weird by Design</title>
   <link rel="canonical" href="https://slickjacket24.github.io/slick-jacket-web/games/">
   <link rel="icon" href="../favicon.ico">
-  <meta property="og:title" content="Free Browser Games | Slick Jacket Games">
-  <meta property="og:description" content="Free browser games from Slick Jacket Games. Play on desktop or phone. Made by Slick Jacket with AI.">
+  <meta property="og:title" content="Slick Jacket Games | Weird by Design">
+  <meta property="og:description" content="Slick Jacket Games: Weird by Design. Free browser games, premium editions, and our flagship Curb Claimers.">
   <meta property="og:image" content="https://slickjacket24.github.io/slick-jacket-web/og-image.png">
   <meta property="og:url" content="https://slickjacket24.github.io/slick-jacket-web/games/">
   <meta property="og:type" content="website">
@@ -21,7 +21,7 @@
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "@id": "https://slickjacket24.github.io/slick-jacket-web/games/#page",
-  "name": "Slick Jacket Games: free browser games",
+  "name": "Slick Jacket Games",
   "url": "https://slickjacket24.github.io/slick-jacket-web/games/",
   "description": "Free browser games from Slick Jacket Games. Play on desktop or phone. Made by Slick Jacket with AI.",
   "isPartOf": {
@@ -622,50 +622,155 @@
       margin: 0.75rem 0 0;
       font-size: 0.9rem;
     }
+    .site-nav a.nav-brand {
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .site-nav a[aria-current="page"] { color: var(--accent); }
+    .hero-title {
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+    .hero-tagline {
+      margin: 0 0 1.4rem;
+      font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .cc-spotlight {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-flag);
+    }
+    .cc-spotlight figure {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      background: #0b1116;
+    }
+    .cc-spotlight img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+    .cc-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.4rem 1.5rem 1.5rem;
+    }
+    .cc-copy h2 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2rem); }
+    .cc-copy p { margin: 0 0 1rem; color: var(--text); }
+    .cc-copy p.cc-more { margin: 0.9rem 0 0; font-size: 0.92rem; }
+    .cc-copy p.cc-more a { color: var(--muted); }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .cta {
+      display: inline-block;
+      padding: 0.65rem 1.1rem;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 1rem;
+      text-decoration: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .cta.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 2px solid var(--accent);
+    }
+    .cta:hover, .cta:focus { filter: brightness(1.1); outline: 2px solid var(--accent); outline-offset: 2px; }
+    .featured-grid { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); }
+    .featured-grid article { min-height: 0; }
+    .section-note { margin: -0.4rem 0 1rem; color: var(--muted); }
+    .other-divisions { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px dashed var(--line); }
+    @media (max-width: 760px) {
+      .cc-spotlight { grid-template-columns: 1fr; }
+      .cc-copy { padding: 1.1rem 1.1rem 1.25rem; }
+    }
   </style>
 </head>
 <body>
   <a class="skip" href="#games">Skip to games</a>
-  <nav class="site-nav" aria-label="Slick Jacket site">
+  <nav class="site-nav" aria-label="Slick Jacket Games">
     <div class="site-nav-inner">
-      <a href="https://slickjacket24.github.io/slick-jacket-web/">Home</a>
-      <a href="https://slick-site-check.base44.app/" target="_blank" rel="noopener noreferrer">Website Check</a>
-      <a href="https://slickjacket24.github.io/slick-jacket-web/free-tools/">Free tools</a>
-      <a href="https://slickjacket24.github.io/slick-jacket-web/reach-archives/">Reach Archives</a>
-      <a href="https://sebastian-allen-slick-jacket-shop.fourthwall.com/" target="_blank" rel="noopener noreferrer">Store</a>
-      <a href="https://slickjacket24.github.io/slick-jacket-web/links/">Links</a>
-      <a class="nav-discord" href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Join Discord</a>
+      <a class="nav-brand" href="./" aria-label="Slick Jacket Games home">Slick Jacket Games</a>
+      <a href="./" aria-current="page">Home</a>
+      <a href="#games">Free Arcade</a>
+      <a href="#premium">Premium</a>
+      <a class="nav-discord" href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Playtests / Discord</a>
+      <a href="https://www.patreon.com/cw/slickjacket" target="_blank" rel="noopener noreferrer">Patreon</a>
     </div>
   </nav>
   <div class="wrap">
-    <header>
-      <h1>Slick Jacket Games</h1>
-      <p class="brand brand-sub">Free browser games</p>
-      <p class="lead">Slick Jacket games with a public play link, in one place. Play in your browser on a computer or a phone. Itch builds are the newer versions where a game has one.</p>
-      <p class="credit">Made by Slick Jacket with AI.</p>
+    <header class="hero">
+      <h1 class="hero-title">Slick Jacket Games</h1>
+      <p class="hero-tagline">Weird by Design.</p>
     </header>
 
     <main>
-      <h2 id="flagship">Start here: Curb Claimers, our flagship game</h2>
-      <div class="grid flagship-grid">
+      <section class="cc-spotlight" id="flagship" aria-labelledby="flagship-title">
+        <figure>
+          <img src="img/curb-claimers-gameplay-downtown.jpg" width="1456" height="656" alt="Curb Claimers gameplay: a player holding the neon Pocket Zapper under the Downtown arch at night, with the quota and timer on screen.">
+        </figure>
+        <div class="cc-copy">
+          <span class="badge">Flagship &middot; Coming to Steam</span>
+          <h2 id="flagship-title">Curb Claimers</h2>
+          <p>Chaotic co-op heists for up to 12 players across the junkyard and the neighborhood. Rob spots, sell the loot, and hit quota before the timer runs out. Our first Unreal Engine game, built by one guy + AI.</p>
+          <div class="cta-row">
+            <a class="cta" href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Join Playtest</a>
+            <a class="cta secondary" href="#games">Play Free Games</a>
+            <a class="cta secondary" href="#premium">Browse Premium</a>
+          </div>
+          <p class="cc-more"><a href="https://www.patreon.com/slickjacket/posts/curb-claimers-178665210" target="_blank" rel="noopener noreferrer">See the Curb Claimers first look on Patreon</a></p>
+        </div>
+      </section>
+
+      <h2 id="featured">Featured 5</h2>
+      <div class="grid featured-grid">
         <article class="flagship">
           <span class="badge">Flagship &middot; Coming to Steam</span>
           <h3>Curb Claimers</h3>
-          <p>Slick Jacket&#39;s first Unreal Engine game. Chaotic co-op heists across the junkyard and the neighborhood, built by one guy + AI. See the first look on Patreon, and join our Discord for early playtests.</p>
-          <div class="hero-links">
-            <a class="play" href="https://www.patreon.com/slickjacket/posts/curb-claimers-178665210" target="_blank" rel="noopener noreferrer">Curb Claimers first look on Patreon</a>
-            <a class="play" href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Join the Discord for playtests</a>
-          </div>
+          <p>Grab your crew, rob the block, and make quota before time runs out.</p>
+          <a class="play" href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Join the playtest</a>
         </article>
-        <article class="flagship">
-          <span class="badge">Play in your browser</span>
-          <h3>Slick Jacket games</h3>
-          <p>Free browser games and premium editions from Slick Jacket, all in one place on itch.io.</p>
-          <a class="play" href="https://slick-jacket.itch.io" target="_blank" rel="noopener noreferrer">Slick Jacket games on itch.io</a>
+        <article>
+          <span class="badge">Free in browser</span>
+          <h3>SCROUNGER: Cursed Shift</h3>
+          <p>Night-shift scavenging at a haunted dollar store. Stuff cursed junk in the bag and clock out alive.</p>
+          <a class="play" href="https://slick-jacket.itch.io/scrounger" target="_blank" rel="noopener noreferrer">Play SCROUNGER</a>
+        </article>
+        <article>
+          <span class="badge">Free in browser</span>
+          <h3>Four Downs Between Walls</h3>
+          <p>Street football roguelite. Win the field, or lose once and the run resets.</p>
+          <a class="play" href="https://slick-jacket.itch.io/four-downs-between-walls" target="_blank" rel="noopener noreferrer">Play Four Downs</a>
+        </article>
+        <article>
+          <span class="badge">Free in browser</span>
+          <h3>Rich or Ratchet</h3>
+          <p>Raid the city of Hevluda for loot and extract rich, or die ratchet.</p>
+          <a class="play" href="https://slick-jacket.itch.io/rich-or-ratchet" target="_blank" rel="noopener noreferrer">Play Rich or Ratchet</a>
+        </article>
+        <article>
+          <span class="badge">Free in browser</span>
+          <h3>Catapult Trip</h3>
+          <p>Get launched, dodge everything, and survive a psychedelic catapult flight.</p>
+          <a class="play" href="https://slick-jacket.itch.io/catapult-trip" target="_blank" rel="noopener noreferrer">Play Catapult Trip</a>
         </article>
       </div>
 
-      <h2 id="games">Play now</h2>
+      <h2 id="games">Free Arcade: play now</h2>
       <div class="grid">
         <article class="flagship">
           <span class="badge">Featured browser game</span>
@@ -987,6 +1092,16 @@
       <div class="grid">
         <article>
           <span class="badge">Paid edition, $2.99</span>
+          <h3>SCROUNGER: Cursed Shift &mdash; Overtime Edition</h3>
+          <a class="play" href="https://slick-jacket.itch.io/scrounger-cursed-shift-overtime-edition" target="_blank" rel="noopener noreferrer">See it on itch</a>
+        </article>
+        <article>
+          <span class="badge">Paid edition, $2.99</span>
+          <h3>Difficult Villager Manager Game: The Winter Charter</h3>
+          <a class="play" href="https://slick-jacket.itch.io/difficult-villager-manager-game-the-winter-charter" target="_blank" rel="noopener noreferrer">See it on itch</a>
+        </article>
+        <article>
+          <span class="badge">Paid edition, $2.99</span>
           <h3>Catapult Trip Deluxe</h3>
           <a class="play" href="https://slick-jacket.itch.io/catapult-trip-deluxe" target="_blank" rel="noopener noreferrer">See it on itch</a>
         </article>
@@ -1071,10 +1186,11 @@
     </main>
 
     <footer>
-      <p class="foot-links"><a href="https://slickjacket24.github.io/slick-jacket-web/articles/">Articles</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/faq/">FAQ</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/links/">Links</a> &middot; <a href="https://slick-jacket.itch.io/" target="_blank" rel="noopener noreferrer">All our games on itch</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/links/">All our apps</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/story-family/">Story Family</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/reach-archives/">Reach Archives</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/free-tools/">Free tools</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/free-games/">Free games</a> &middot; <a href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Join Discord</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/">Home</a></p>
+      <p class="foot-links"><a href="https://slickjacket24.github.io/slick-jacket-web/articles/">Articles</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/faq/">FAQ</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/links/">Links</a> &middot; <a href="https://slick-jacket.itch.io/" target="_blank" rel="noopener noreferrer">All our games on itch</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/links/">All our apps</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/story-family/">Story Family</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/reach-archives/">Reach Archives</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/free-tools/">Free tools</a> &middot; <a href="https://slickjacket24.github.io/slick-jacket-web/free-games/">Free games</a> &middot; <a href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Join Discord</a> &middot; <a href="./" aria-current="page">Home</a></p>
       <p class="foot-links"><a href="https://www.patreon.com/cw/slickjacket" target="_blank" rel="noopener noreferrer">Support Slick Jacket</a> (on Patreon: join for free, or become a member for $10 a month)</p>
       <p class="foot-links"><a href="https://maxwellian385.gumroad.com/" target="_blank" rel="noopener noreferrer">Gumroad Store</a> (our Gumroad store: books, art packs and source code)</p>
       <p>Made with AI tools by a real person.</p>
+      <p class="foot-links other-divisions"><strong>Other Slick Jacket divisions:</strong> <a href="https://slickjacket24.github.io/slick-jacket-web/">Slick Jacket Web Rescue</a> (website fixes for small businesses) &middot; <a href="https://slick-site-check.base44.app/" target="_blank" rel="noopener noreferrer">Website Check</a> &middot; <a href="https://sebastian-allen-slick-jacket-shop.fourthwall.com/" target="_blank" rel="noopener noreferrer">Merch Store</a></p>
       <p class="privacy"><a href="https://slickjacket24.github.io/slick-jacket-web/privacy.html">Privacy</a></p>
     </footer>
   </div>
