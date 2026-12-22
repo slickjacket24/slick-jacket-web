@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10100f">
+  <title>WORD FALL — A word for the dead</title>
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e8e0d5;
+      --muted: #858079;
+      --line: rgba(215, 204, 190, .15);
+      --blood: #a3453b;
+      --panel: #141311;
+      font-family: "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    html, body { width: 100%; height: 100%; margin: 0; }
+
+    body {
+      overflow: hidden;
+      color: var(--ink);
+      background: #10100f;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible {
+      outline: 1px solid rgba(193, 108, 93, .9);
+      outline-offset: 3px;
+    }
+
+    .game {
+      width: min(100%, 1640px);
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      margin: 0 auto;
+      padding: 0 clamp(18px, 4.1vw, 64px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .masthead {
+      min-height: 96px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      gap: 20px;
+    }
+
+    .title-lockup { display: flex; align-items: center; gap: 18px; }
+
+    .sigil {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(163, 69, 59, .62);
+      color: #bc7165;
+      font-family: Georgia, serif;
+      font-size: 19px;
+      transform: rotate(45deg);
+    }
+
+    .sigil span { transform: rotate(-45deg); }
+
+    .eyebrow, .issue, .stage-readout, .console-label, .footnote {
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .eyebrow { color: #a59c90; margin: 0 0 5px; }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(22px, 3vw, 31px);
+      font-weight: 400;
+      letter-spacing: .045em;
+      line-height: 1;
+    }
+
+    .header-meta { display: flex; align-items: center; gap: 24px; }
+    .issue { color: #726d66; text-align: right; }
+    .issue strong { display: block; color: #b9afa3; font-weight: 400; }
+
+    .sound-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      color: #a39a8f;
+      background: rgba(18, 17, 15, .7);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 8px;
+      cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+
+    .sound-toggle:hover { color: var(--ink); border-color: rgba(215, 204, 190, .4); }
+    #soundToggle.sound-toggle[aria-pressed="false"] { color: #706a62; }
+    .sound-toggle:disabled { opacity: .45; cursor: default; }
+    .sound-icon { font-size: 12px; line-height: 1; }
+
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin: 24px 0 19px;
+      overflow: hidden;
+      border: 1px solid rgba(215, 204, 190, .14);
+      background: #131210;
+      box-shadow: 0 14px 60px rgba(0, 0, 0, .3), inset 0 0 80px rgba(0, 0, 0, .3);
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .stage-progress {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #6d2925, #d17a65);
+      box-shadow: 0 0 12px rgba(184, 71, 58, .7);
+      transition: width .16s ease-out, background .2s ease, box-shadow .2s ease;
+      pointer-events: none;
+    }
+
+    .stage-progress.focus-window, .stage-progress.focused {
+      background: linear-gradient(90deg, #8b5f3f, #e1bc82);
+      box-shadow: 0 0 15px rgba(225, 188, 130, .7);
+    }
+
+    .screen-overlay {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: clamp(12px, 3vw, 28px);
+      background: rgba(7, 6, 6, .79);
+      backdrop-filter: blur(3px);
+    }
+
+    .screen-overlay.is-hidden { display: none; }
+
+    .overlay-card {
+      width: min(100%, 440px);
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: clamp(18px, 4vw, 32px);
+      border: 1px solid rgba(215, 204, 190, .22);
+      background: rgba(18, 16, 14, .96);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .55), inset 0 0 36px rgba(0, 0, 0, .24);
+    }
+
+    .overlay-kicker {
+      margin: 0 0 10px;
+      color: #a45b50;
+      text-transform: uppercase;
+      letter-spacing: .17em;
+      font-size: 8px;
+    }
+
+    .overlay-card h2 {
+      margin: 0 0 10px;
+      color: #e4d9cc;
+      font: italic 400 clamp(22px, 4vw, 30px)/1.15 Georgia, serif;
+    }
+
+    .overlay-copy, .overlay-summary {
+      margin: 0 0 17px;
+      color: #999087;
+      font-size: 10px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .overlay-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+      color: #8f877e;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .overlay-controls span { padding: 5px 7px; border: 1px solid rgba(215, 204, 190, .1); }
+
+    .overlay-action {
+      min-height: 42px;
+      width: 100%;
+      border: 1px solid rgba(163, 69, 59, .65);
+      color: #eee2d5;
+      background: #34201d;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      font-size: 9px;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .overlay-action:hover { background: #482925; border-color: #b66557; }
+    .overlay-action.secondary { color: #b4a99b; background: transparent; border-color: var(--line); }
+    .overlay-action.secondary:hover { background: rgba(215, 204, 190, .08); }
+    .overlay-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0 17px;
+    }
+
+    .summary-stats div { padding: 8px; border: 1px solid rgba(215, 204, 190, .1); }
+    .summary-stats dt { color: #756e66; text-transform: uppercase; letter-spacing: .1em; font-size: 7px; }
+    .summary-stats dd { margin: 5px 0 0; color: #d0bda8; font-size: 11px; overflow-wrap: anywhere; }
+
+    .focus-prompt {
+      position: absolute;
+      z-index: 2;
+      left: 19px;
+      bottom: 17px;
+      max-width: calc(100% - 38px);
+      padding: 6px 9px;
+      border: 1px solid rgba(215, 204, 190, .18);
+      color: #998b7e;
+      background: rgba(8, 7, 6, .72);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 8px;
+      line-height: 1.4;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity .16s ease, transform .16s ease, color .16s ease, border-color .16s ease;
+      pointer-events: none;
+    }
+
+    .focus-prompt.is-visible { opacity: 1; transform: translateY(0); }
+    .focus-prompt.is-ready { color: #e0c79f; border-color: rgba(225, 188, 130, .5); }
+    .focus-prompt.is-success { color: #e6c893; border-color: rgba(225, 188, 130, .72); }
+
+    .stage-labels {
+      position: absolute;
+      inset: 17px 19px auto;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 10px;
+    }
+
+    .stage-readout { color: #837d73; font-size: 8px; }
+    .stage-readout:last-child { text-align: right; }
+    .stage-readout strong { color: #c0b6a9; font-weight: 400; }
+
+    .console {
+      flex: 0 0 auto;
+      padding: 0 0 21px;
+    }
+
+    .console-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .console-label { color: #b9afa3; }
+    .footnote { color: #716b64; font-size: 8px; }
+
+    .word-meter {
+      display: grid;
+      grid-template-columns: auto minmax(60px, 1fr) minmax(95px, auto) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 1px 8px;
+      color: #777169;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      font-size: 8px;
+    }
+
+    .weight-track {
+      position: relative;
+      height: 3px;
+      overflow: hidden;
+      background: rgba(217, 204, 187, .1);
+    }
+
+    .weight-fill {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #665c4d, #a8473e);
+      box-shadow: 0 0 8px rgba(174, 66, 56, .45);
+      transition: width .22s ease, background-color .22s ease;
+    }
+
+    .weight-value { color: #a99d8d; font-weight: 400; text-align: right; transition: color .2s ease; }
+    .weight-value.refrain { color: #c16c5d; }
+    .weight-value.focused { color: #e0bf8e; }
+    .letter-count { min-width: 42px; color: #777169; text-align: right; }
+
+    .record-strip {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      min-height: 31px;
+      border-top: 1px solid rgba(215, 204, 190, .08);
+      color: #777169;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 8px;
+    }
+
+    .record-label { color: #9b6157; }
+    .record-list { display: flex; min-width: 0; gap: 12px; overflow: hidden; }
+    .record-list span { overflow: hidden; max-width: 34%; color: #655f58; text-overflow: ellipsis; white-space: nowrap; }
+    .record-list span.recorded { color: #b5a593; animation: record-in .55s ease-out both; }
+    .record-list span.latest { color: #c16c5d; }
+    .round-readout { color: #8e857a; text-align: right; white-space: nowrap; }
+
+    @keyframes record-in {
+      from { opacity: .25; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .input-row {
+      display: flex;
+      min-height: 55px;
+      border: 1px solid rgba(215, 204, 190, .23);
+      background: #151412;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .input-row:focus-within {
+      border-color: rgba(181, 103, 88, .7);
+      box-shadow: 0 0 0 1px rgba(163, 69, 59, .12);
+    }
+
+    .prompt-mark {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      flex: 0 0 54px;
+      color: #98564b;
+      border-right: 1px solid var(--line);
+      font-size: 15px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      color: #eee6dc;
+      background: transparent;
+      padding: 0 19px;
+      font-size: 13px;
+      letter-spacing: .035em;
+      caret-color: #c16c5d;
+    }
+
+    input::placeholder { color: #716c65; opacity: 1; }
+    input:disabled { opacity: .45; }
+
+    .send {
+      flex: 0 0 auto;
+      min-width: 148px;
+      padding: 0 19px;
+      border: 0;
+      border-left: 1px solid var(--line);
+      color: #ded3c7;
+      background: #211d1a;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      font-size: 9px;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .send:hover:not(:disabled) { color: white; background: #36231f; }
+    .send:disabled { cursor: default; color: #716b64; }
+
+    .baseline {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 9px;
+      color: #65615b;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 8px;
+    }
+
+    .baseline span:last-child { text-align: right; }
+    .live { color: #9b6157; }
+    .focus-score { color: #777169; white-space: nowrap; transition: color .2s ease; }
+    .focus-score.has-focus { color: #c9a374; }
+
+    @media (max-width: 600px) {
+      .game { padding: 0 14px; min-height: 0; }
+      .masthead { min-height: 78px; }
+      .sigil { width: 29px; height: 29px; }
+      .title-lockup { gap: 13px; }
+      .eyebrow { font-size: 8px; }
+      .header-meta { gap: 5px; }
+      .issue { display: none; }
+      .sound-toggle { min-height: 31px; padding: 0 7px; }
+      .stage { margin: 14px 0 13px; }
+      .console-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
+      .stage-labels { inset: 12px 12px auto; }
+      .focus-prompt { left: 12px; bottom: 12px; max-width: calc(100% - 24px); font-size: 7px; }
+      .stage-readout { font-size: 7px; }
+      .console { padding-bottom: 14px; }
+      .send { min-width: 104px; padding: 0 11px; font-size: 8px; }
+      .prompt-mark { width: 40px; flex-basis: 40px; }
+      input { padding: 0 11px; font-size: 11px; }
+      .word-meter { grid-template-columns: auto minmax(28px, 1fr) auto auto; gap: 7px; font-size: 7px; }
+      .weight-value { min-width: 66px; }
+      .letter-count { min-width: 39px; }
+      .footnote, .baseline { font-size: 7px; }
+      .record-strip { grid-template-columns: 35px minmax(0, 1fr) auto; gap: 6px; font-size: 6px; letter-spacing: .08em; }
+      .record-list { gap: 7px; }
+    }
+
+    @media (max-width: 380px) {
+      #soundLabel, #pauseLabel { display: none; }
+      .header-meta { gap: 4px; }
+      .sound-toggle { justify-content: center; min-width: 33px; }
+    }
+
+    @media (max-height: 640px) {
+      .masthead { min-height: 62px; }
+      .stage { margin-top: 8px; margin-bottom: 7px; }
+      .console { padding-bottom: 6px; }
+      .input-row { min-height: 43px; }
+      .word-meter { padding-top: 5px; padding-bottom: 4px; }
+      .record-strip { min-height: 24px; }
+    }
+
+    @media (max-height: 560px) {
+      .masthead { min-height: 62px; }
+      .stage { margin-top: 9px; margin-bottom: 8px; }
+      .console { padding-bottom: 7px; }
+      .input-row { min-height: 43px; }
+      .word-meter { padding-top: 6px; padding-bottom: 5px; }
+      .record-strip { min-height: 25px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+
+  <style>
+    /* keep the footer baseline clear of the credit line, and fit the placeholder, on phones */
+    @media (max-width: 600px) { .game { padding-bottom: 18px; } input::placeholder { font-size: 8px; } }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="Word Fall, a surreal horror game">
+    <header class="masthead">
+      <div class="title-lockup">
+        <div class="sigil" aria-hidden="true"><span>∴</span></div>
+        <div>
+          <p class="eyebrow">A testimony · No. 01</p>
+          <h1>WORD FALL</h1>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="issue">The listening room<strong>THREE FILES · NINE WORDS</strong></div>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Mute game sound">
+          <span class="sound-icon" aria-hidden="true">◖))</span><span id="soundLabel">Sound on</span>
+        </button>
+        <button class="sound-toggle" id="pauseToggle" type="button" aria-pressed="false" aria-label="Pause game">
+          <span class="sound-icon" aria-hidden="true">Ⅱ</span><span id="pauseLabel">Pause</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="The listening room">
+      <canvas id="scene" aria-label="A man waits in a dark room"></canvas>
+      <p class="sr-only" id="endingSummary" aria-live="polite"></p>
+      <div class="stage-progress" id="stageProgress" role="progressbar" aria-label="Letters landing on the subject" aria-valuemin="0" aria-valuemax="18" aria-valuenow="0" aria-valuetext="No letters have landed"></div>
+      <div class="focus-prompt" id="focusPrompt" aria-live="polite" aria-atomic="true"></div>
+      <div class="stage-labels">
+        <div class="stage-readout">Room 08 / <strong id="caseReadout">FILE 01/03</strong> · <strong id="roomRound">WORD 01/03</strong></div>
+        <div class="stage-readout">Subject 01 / <strong id="subjectStatus" aria-live="polite">waiting</strong></div>
+      </div>
+      <div class="screen-overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+        <div class="overlay-card">
+          <p class="overlay-kicker">A testimony · Room 08</p>
+          <h2 id="startTitle">Three files. Nine words.</h2>
+          <p class="overlay-copy" id="startNote">Three files, three words each. Every word becomes falling letters that strike the waiting man; the room keeps what it means.</p>
+          <div class="overlay-controls"><span>Choose one word · Enter</span><span>Optional focus · Space / tap</span><span>Pause · Esc / P</span></div>
+          <button class="overlay-action" id="startButton" type="button">Begin testimony</button>
+        </div>
+      </div>
+      <div class="screen-overlay is-hidden" id="pauseOverlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+        <div class="overlay-card">
+          <p class="overlay-kicker">The tape is held</p>
+          <h2 id="pauseTitle">The room will wait.</h2>
+          <p class="overlay-copy">Your testimony is safe. Resume when you are ready.</p>
+          <div class="overlay-actions">
+            <button class="overlay-action" id="resumeButton" type="button">Resume</button>
+            <button class="overlay-action secondary" id="pauseRestartButton" type="button">Restart run</button>
+          </div>
+        </div>
+      </div>
+      <div class="screen-overlay is-hidden" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle" aria-live="polite">
+        <div class="overlay-card">
+          <p class="overlay-kicker">Testimony complete</p>
+          <h2 id="endTitle">The room is quiet. You are not.</h2>
+          <p class="overlay-summary" id="endTestimony"></p>
+          <dl class="summary-stats">
+            <div><dt>Letters landed</dt><dd id="endHits">0</dd></div>
+            <div><dt>Focused strikes</dt><dd id="endFocus">0 / 9</dd></div>
+            <div><dt>Heaviest word</dt><dd id="endHeaviest">—</dd></div>
+            <div><dt>Final reading</dt><dd id="endReading">—</dd></div>
+          </dl>
+          <button class="overlay-action" id="endRestartButton" type="button">Begin again</button>
+        </div>
+      </div>
+    </section>
+
+    <form class="console" id="wordForm" autocomplete="off">
+      <div class="console-heading">
+        <label for="wordInput" class="console-label" id="consoleLabel">Give him one word.</label>
+        <span class="footnote">Optional focus · Space / tap near impact · one chance</span>
+      </div>
+      <div class="input-row">
+        <span class="prompt-mark" aria-hidden="true">✳</span>
+        <span class="sr-only" id="wordHelp">Enter one word, up to 18 letters. Longer words and repeated words across all files strike harder. Focus is optional: during the flying letters, press Space or tap the scene as a letter nears to strengthen the strike. Missing the moment has no penalty. Complete three files of three words each. The room remembers your choices.</span>
+        <input id="wordInput" type="text" maxlength="18" placeholder="something you wish you hadn't said" aria-label="Type one word" aria-describedby="wordHelp" spellcheck="false" autocapitalize="none" enterkeyhint="send" autofocus>
+        <button class="send" id="sendButton" type="submit">Speak <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="word-meter">
+        <span id="weightLabel">Word weight</span>
+        <span class="weight-track" role="progressbar" aria-label="Word weight" aria-valuemin="0" aria-valuemax="18" aria-valuenow="0" aria-valuetext="No word entered"><span class="weight-fill" id="weightFill"></span></span>
+        <strong class="weight-value" id="weightValue" aria-live="polite">Type to weigh</strong>
+        <span class="letter-count" id="letterCount">00 / 18</span>
+      </div>
+      <div class="record-strip" aria-label="Words recorded by the tape">
+        <span class="record-label">Tape</span>
+        <span class="record-list" id="recordList" aria-live="polite">
+          <span data-record-slot="0">01 · —</span>
+          <span data-record-slot="1">02 · —</span>
+          <span data-record-slot="2">03 · —</span>
+        </span>
+        <span class="round-readout" id="roundReadout">01 / 03</span>
+      </div>
+      <div class="baseline">
+        <span id="instruction" class="live" role="status" aria-live="polite">[ enter ] to make it real</span>
+        <span class="focus-score" id="focusScore" aria-live="polite" aria-atomic="true">Focus 0 / 3</span>
+      </div>
+    </form>
+  </main>
+
+  <script type="module">
+    const canvas = document.querySelector('#scene');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stage = document.querySelector('.stage');
+    const form = document.querySelector('#wordForm');
+    const input = document.querySelector('#wordInput');
+    const button = document.querySelector('#sendButton');
+    const instruction = document.querySelector('#instruction');
+    const subjectStatus = document.querySelector('#subjectStatus');
+    const endingSummary = document.querySelector('#endingSummary');
+    const startOverlay = document.querySelector('#startOverlay');
+    const startButton = document.querySelector('#startButton');
+    const startNote = document.querySelector('#startNote');
+    const pauseOverlay = document.querySelector('#pauseOverlay');
+    const resumeButton = document.querySelector('#resumeButton');
+    const pauseRestartButton = document.querySelector('#pauseRestartButton');
+    const endOverlay = document.querySelector('#endOverlay');
+    const endTestimony = document.querySelector('#endTestimony');
+    const endHits = document.querySelector('#endHits');
+    const endFocus = document.querySelector('#endFocus');
+    const endHeaviest = document.querySelector('#endHeaviest');
+    const endReading = document.querySelector('#endReading');
+    const endRestartButton = document.querySelector('#endRestartButton');
+    const soundToggle = document.querySelector('#soundToggle');
+    const soundLabel = document.querySelector('#soundLabel');
+    const pauseToggle = document.querySelector('#pauseToggle');
+    const pauseLabel = document.querySelector('#pauseLabel');
+    const stageProgress = document.querySelector('#stageProgress');
+    const focusPrompt = document.querySelector('#focusPrompt');
+    const focusScore = document.querySelector('#focusScore');
+    const weightFill = document.querySelector('#weightFill');
+    const weightTrack = document.querySelector('.weight-track');
+    const weightValue = document.querySelector('#weightValue');
+    const letterCount = document.querySelector('#letterCount');
+    const consoleLabel = document.querySelector('#consoleLabel');
+    const recordList = document.querySelector('#recordList');
+    const roundReadout = document.querySelector('#roundReadout');
+    const roomRound = document.querySelector('#roomRound');
+    const caseReadout = document.querySelector('#caseReadout');
+    const recordSlots = [...recordList.querySelectorAll('[data-record-slot]')];
+    const rounds = [
+      { prompt: 'Give him one word.', canvasTitle: 'He is listening.', canvasHint: 'THREE WORDS WILL BE ENOUGH.', placeholder: 'something you wish you hadn\'t said' },
+      { prompt: 'Give him another.', canvasTitle: 'He stood back up.', canvasHint: 'THE ROOM DID NOT LET HIM LEAVE.', placeholder: 'make the room remember' },
+      { prompt: 'Choose the last word.', canvasTitle: 'He is mouthing your name.', canvasHint: 'DO NOT LET HIM FINISH.', placeholder: 'one last word' }
+    ];
+    const caseFiles = [
+      {
+        title: 'THE WITNESS',
+        canvasTitle: 'He is listening.',
+        canvasHint: 'FILE 01 · THE TAPE STARTS HERE.',
+        prompts: ['What did he leave behind?', word => `He heard “${word}”. What did it mean?`, 'One last word. Make it real.'],
+        palette: ['#1c1916', '#171512', '#111110']
+      },
+      {
+        title: 'THE EMPTY CHAIR',
+        canvasTitle: 'Someone is missing.',
+        canvasHint: 'FILE 02 · THE ROOM KEEPS AN EMPTY PLACE.',
+        prompts: ['What is missing from this room?', word => `The room kept “${word}”. What else is gone?`, 'Give the absence a final word.'],
+        palette: ['#171b1b', '#141819', '#0f1212']
+      },
+      {
+        title: 'THE LISTENER',
+        canvasTitle: 'The tape knows you.',
+        canvasHint: 'FILE 03 · THE VOICE IS ON YOUR SIDE.',
+        prompts: ['What did the voice call you?', word => `The tape says “${word}”. Do you know it?`, 'Give the voice its last word.'],
+        palette: ['#1b171c', '#171319', '#100f13']
+      }
+    ];
+    const ambientAudio = new Audio('assets/audio/listening-room-ambience.mp3');
+    ambientAudio.loop = true;
+    ambientAudio.preload = 'auto';
+    ambientAudio.volume = Math.max(0, Math.min(1, .16));
+    const effectAudio = new Map();
+    let soundEnabled = true;
+    let audioContext = null;
+    let audioMaster = null;
+
+    let width = 0;
+    let height = 0;
+    let pixelRatio = 1;
+    let mode = 'waiting';
+    let hasStarted = false;
+    let savedProgress = null;
+    let currentWord = '';
+    let currentIsRefrain = false;
+    let currentReading = { kind: 'unfiled', label: 'UNFILED SOUND', reply: 'THE ROOM KEPT THE SOUND, NOT THE MEANING.' };
+    let wordReadings = [];
+    let focusAvailable = true;
+    let focusWindowOpen = false;
+    let focusApplied = false;
+    let focusCount = 0;
+    let totalFocusCount = 0;
+    let caseIndex = 0;
+    let campaignWords = [];
+    let campaignReadings = [];
+    let caseRecords = [];
+    let letters = [];
+    let particles = [];
+    let impacts = [];
+    let popups = [];
+    let hitFlash = 0;
+    let hitStopRemaining = 0;
+    let startedAt = 0;
+    let deathAt = 0;
+    let wordForce = 0;
+    let fallDuration = 1.5;
+    let lastHitAt = -10;
+    let hitCount = 0;
+    let totalHits = 0;
+    let roundIndex = 0;
+    let recordedWords = [];
+    let riseAt = 0;
+    let riseDuration = .94;
+    let responseAt = 0;
+    const responseDuration = .82;
+    let shake = 0;
+    let lastStatus = '';
+    let previousTime = 0;
+    let lastFrameTimestamp = 0;
+    let isPaused = false;
+    let pauseAt = 0;
+    let gameTimeOffset = 0;
+    let pausedEffects = [];
+
+    const roomDust = Array.from({ length: 100 }, (_, i) => ({
+      x: ((i * 73.19) % 997) / 997,
+      y: ((i * 41.71 + 17) % 991) / 991,
+      r: .35 + ((i * 13) % 10) / 10,
+      phase: (i * 9.73) % Math.PI * 2
+    }));
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const smooth = t => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
+
+    const normalizeWord = word => word.normalize('NFKC').toLocaleLowerCase();
+
+    function getWordReading(word) {
+      const normalized = normalizeWord(word).replace(/[’']/g, '');
+      const matches = (exact, roots = []) => exact.includes(normalized) || roots.some(root => normalized.startsWith(root));
+      if (matches(['love', 'home', 'mother', 'father', 'child', 'family', 'stay', 'warmth', 'darling', 'friend', 'sister', 'brother', 'mom', 'dad', 'son', 'daughter', 'wife', 'husband', 'safe', 'care', 'belong', 'together', 'hope', 'trust', 'hold', 'touch', 'forgive'], ['lov', 'hom', 'fam', 'mother', 'father', 'forgiv', 'warm', 'miss', 'heart', 'friend', 'sister', 'brother', 'child', 'affect', 'belong', 'together', 'trust', 'care'])) {
+        return { kind: 'attachment', label: 'ATTACHMENT', reply: 'THE LAMP HELD ITS BREATH.' };
+      }
+      if (matches(['no', 'not', 'never', 'stop', 'leave', 'enough', 'quiet', 'silence', 'hush', 'dont', 'cannot', 'cant', 'go', 'away', 'nothing', 'closed', 'refuse', 'deny', 'escape', 'run', 'free', 'resist'], ['refus', 'deni', 'quiet', 'silenc', 'escap', 'clos', 'never', 'hush', 'reject', 'resist', 'unwilling', 'free'])) {
+        return { kind: 'refusal', label: 'REFUSAL', reply: 'SOMETHING OPENED WHERE THE WALL WAS.' };
+      }
+      if (matches(['kill', 'blood', 'hurt', 'knife', 'dead', 'death', 'break', 'broken', 'cut', 'wound', 'pain', 'burn', 'fear', 'hate', 'scream', 'violence', 'murder', 'fight', 'gun', 'scar', 'anger', 'rage', 'grief', 'guilt', 'shame', 'loss', 'sorrow'], ['kill', 'blood', 'hurt', 'knife', 'dead', 'death', 'break', 'brok', 'wound', 'pain', 'burn', 'fear', 'hate', 'scream', 'viol', 'murd', 'fight', 'scar', 'attack', 'anger', 'rage', 'grief', 'guilt', 'sham', 'sorrow', 'betray'])) {
+        return { kind: 'harm', label: 'WOUND', reply: 'THE EMPTY FRAME LOST ANOTHER EDGE.' };
+      }
+      if (matches(['me', 'my', 'mine', 'myself', 'you', 'your', 'yours', 'name', 'who', 'i', 'he', 'him', 'she', 'they', 'we', 'us', 'it', 'remember', 'voice', 'face', 'memory', 'ghost', 'self', 'someone', 'nobody', 'stranger', 'identity', 'person'], ['remember', 'voice', 'name', 'identity', 'self', 'face', 'memory', 'person', 'someon', 'strang'])) {
+        return { kind: 'identity', label: 'IDENTITY', reply: 'THE TAPE REWOUND BEFORE YOU SPOKE.' };
+      }
+      return { kind: 'unfiled', label: 'UNFILED SOUND', reply: 'THE ROOM KEPT THE SOUND, NOT THE MEANING.' };
+    }
+
+    function getRoundPrompt() {
+      const prompt = caseFiles[caseIndex].prompts[roundIndex];
+      return typeof prompt === 'function' ? prompt(recordedWords[roundIndex - 1] || '') : prompt;
+    }
+
+    const SAVE_KEY = 'word-fall-progress-v1';
+
+    function sanitizeWords(value, limit) {
+      if (!Array.isArray(value)) return [];
+      return value.filter(word => typeof word === 'string').slice(0, limit)
+        .map(word => Array.from(word.trim()).slice(0, 18).join('')).filter(Boolean);
+    }
+
+    function loadProgress() {
+      try {
+        const data = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+        if (!data || ![1, 2].includes(data.version) || !Array.isArray(data.recordedWords)) return null;
+        const oldWords = sanitizeWords(data.recordedWords, 3);
+        const oldFocus = clamp(Number(data.focusCount) || 0, 0, 3);
+        if (data.version === 1) {
+          const fileSealed = oldWords.length === 3;
+          return {
+            caseIndex: fileSealed ? 1 : 0,
+            recordedWords: fileSealed ? [] : oldWords.slice(0, 2),
+            caseRecords: fileSealed ? [{ title: caseFiles[0].title, words: oldWords }] : [],
+            campaignWords: oldWords,
+            focusCount: fileSealed ? 0 : oldFocus,
+            totalFocusCount: oldFocus,
+            totalHits: clamp(Number(data.totalHits) || 0, 0, 162),
+            completed: false
+          };
+        }
+        const caseIndex = clamp(Math.floor(Number(data.caseIndex) || 0), 0, caseFiles.length - 1);
+        const recorded = sanitizeWords(data.recordedWords, 2);
+        const records = Array.isArray(data.caseRecords) ? data.caseRecords.slice(0, caseFiles.length).map((record, index) => ({
+          title: caseFiles[index].title,
+          words: sanitizeWords(record?.words, 3)
+        })).filter(record => record.words.length === 3) : [];
+        const savedWords = sanitizeWords(data.campaignWords, caseFiles.length * 3);
+        const campaign = savedWords.length ? savedWords : [...records.flatMap(record => record.words), ...recorded];
+        return {
+          caseIndex,
+          recordedWords: recorded,
+          caseRecords: records,
+          campaignWords: campaign,
+          focusCount: clamp(Number(data.focusCount) || 0, 0, 3),
+          totalFocusCount: clamp(Number(data.totalFocusCount) || 0, 0, caseFiles.length * 3),
+          totalHits: clamp(Number(data.totalHits) || 0, 0, caseFiles.length * 54),
+          completed: Boolean(data.completed) && records.length === caseFiles.length && campaign.length === caseFiles.length * 3
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function persistProgress(completed = false) {
+      const data = {
+        version: 2,
+        caseIndex,
+        recordedWords: recordedWords.slice(0, 2),
+        caseRecords: caseRecords.map(record => ({ title: record.title, words: record.words.slice(0, 3) })),
+        campaignWords: campaignWords.slice(0, caseFiles.length * 3),
+        focusCount,
+        totalFocusCount,
+        totalHits,
+        completed: completed && caseRecords.length === caseFiles.length,
+        savedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+        savedProgress = data;
+      } catch {
+        savedProgress = null;
+      }
+    }
+
+    function clearProgress() {
+      try { localStorage.removeItem(SAVE_KEY); } catch {}
+      savedProgress = null;
+    }
+
+    function refreshStartNote() {
+      if (savedProgress?.completed) {
+        startNote.textContent = 'All three files are sealed. Begin again and the tape will choose a new ending.';
+        startButton.textContent = 'Start a new case';
+      } else if (savedProgress && (savedProgress.recordedWords.length || savedProgress.caseRecords.length)) {
+        const file = Math.min(savedProgress.caseIndex + 1, caseFiles.length);
+        const count = savedProgress.recordedWords.length;
+        startNote.textContent = `Resume file ${file} of ${caseFiles.length} · ${count} of 3 words recorded here · ${savedProgress.caseRecords.length} files sealed.`;
+        startButton.textContent = 'Resume the tape';
+      } else {
+        startNote.textContent = 'Three files, three words each. Every word becomes falling letters that strike the waiting man; the room keeps what it means.';
+        startButton.textContent = 'Begin testimony';
+      }
+    }
+
+    function wordHasRefrain(word) {
+      const normalized = normalizeWord(word);
+      return Boolean(normalized) && campaignWords.some(recorded => normalizeWord(recorded) === normalized);
+    }
+
+    function getWordForce(word, isRefrain = wordHasRefrain(word)) {
+      const count = Array.from(word).length;
+      const baseForce = count ? (count - 1) / 17 : 0;
+      return clamp(baseForce + (isRefrain ? (1 - baseForce) * .24 : 0), 0, 1);
+    }
+
+    function updateWordMeter(value = input.value) {
+      const word = Array.from(value.trim().split(/\s+/)[0] || '').join('');
+      const count = Array.from(word).length;
+      const isRefrain = wordHasRefrain(word);
+      const force = getWordForce(word, isRefrain);
+      const weight = !count ? 'Type to weigh' : force <= .32 ? 'Light' : force <= .68 ? 'Heavy' : 'Devastating';
+      weightFill.style.width = count ? `${Math.max(5, force * 100)}%` : '0%';
+      weightValue.textContent = isRefrain ? 'Refrain' : weight;
+      weightValue.classList.toggle('refrain', isRefrain);
+      weightValue.classList.remove('focused');
+      weightTrack.setAttribute('aria-valuenow', String(Math.round(force * 18)));
+      weightTrack.setAttribute('aria-valuetext', count ? `${count} letters; ${isRefrain ? 'refrain, ' : ''}${weight.toLowerCase()} weight` : 'No word entered');
+      letterCount.textContent = `${String(count).padStart(2, '0')} / 18`;
+    }
+
+    function updateFocusScore() {
+      focusScore.textContent = `Focus ${focusCount} / 3 · ${totalFocusCount} / 9`;
+      focusScore.classList.toggle('has-focus', totalFocusCount > 0);
+    }
+
+    function updateRecord() {
+      recordSlots.forEach((slot, index) => {
+        const word = recordedWords[index];
+        slot.textContent = `${String(index + 1).padStart(2, '0')} · ${word || '—'}`;
+        slot.classList.toggle('recorded', Boolean(word));
+        slot.classList.toggle('latest', Boolean(word) && index === recordedWords.length - 1);
+      });
+      const displayRound = Math.min(roundIndex + 1, rounds.length);
+      caseReadout.textContent = `FILE ${caseIndex + 1}/${caseFiles.length}`;
+      roundReadout.textContent = `F${caseIndex + 1} · ${String(displayRound).padStart(2, '0')}/${String(rounds.length).padStart(2, '0')}`;
+      roomRound.textContent = `WORD ${String(displayRound).padStart(2, '0')}/${String(rounds.length).padStart(2, '0')}`;
+    }
+
+    function playEffect(path, volume, rate = 1) {
+      if (!soundEnabled) return;
+      let effect = effectAudio.get(path);
+      if (!effect) {
+        effect = new Audio(path);
+        effect.preload = 'auto';
+        effectAudio.set(path, effect);
+      }
+      effect.pause();
+      effect.currentTime = 0;
+      effect.volume = Math.max(0, Math.min(1, volume));
+      effect.playbackRate = rate;
+      const playback = effect.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+    }
+
+    const synthPresets = {
+      ui: { frequency: 740, duration: .045, wave: 'sine', end: 1.28, volume: .045 },
+      start: { frequency: 420, duration: .14, wave: 'triangle', end: 1.65, volume: .085 },
+      speak: { frequency: 250, duration: .12, wave: 'triangle', end: .68, volume: .085 },
+      hit: { frequency: 150, duration: .09, wave: 'triangle', end: .48, volume: .14, noise: true },
+      focus: { frequency: 460, duration: .16, wave: 'sine', end: 1.8, volume: .1 },
+      record: { frequency: 580, duration: .18, wave: 'sine', end: .72, volume: .075 },
+      collapse: { frequency: 95, duration: .2, wave: 'sawtooth', end: .55, volume: .13 },
+      rise: { frequency: 180, duration: .24, wave: 'triangle', end: 1.9, volume: .08 },
+      pause: { frequency: 350, duration: .085, wave: 'sine', end: .8, volume: .055 },
+      resume: { frequency: 390, duration: .11, wave: 'sine', end: 1.35, volume: .06 },
+      finish: { frequency: 660, duration: .28, wave: 'sine', end: 1.5, volume: .09 }
+    };
+
+    function ensureAudioContext() {
+      if (audioContext) return audioContext;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      try {
+        audioContext = new AudioContextClass();
+        audioMaster = audioContext.createGain();
+        audioMaster.gain.value = soundEnabled ? .55 : 0;
+        audioMaster.connect(audioContext.destination);
+      } catch {
+        audioContext = null;
+        audioMaster = null;
+      }
+      return audioContext;
+    }
+
+    function playSynth(kind, intensity = 1) {
+      if (!soundEnabled) return;
+      const audio = ensureAudioContext();
+      const preset = synthPresets[kind];
+      if (!audio || !preset || !audioMaster) return;
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      const now = audio.currentTime;
+      const variation = .96 + Math.random() * .08;
+      const level = preset.volume * clamp(intensity, .35, 1.2);
+      const oscillator = audio.createOscillator();
+      const envelope = audio.createGain();
+      oscillator.type = preset.wave;
+      oscillator.frequency.setValueAtTime(preset.frequency * variation, now);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(30, preset.frequency * variation * preset.end), now + preset.duration);
+      envelope.gain.setValueAtTime(.0001, now);
+      envelope.gain.exponentialRampToValueAtTime(level, now + .008);
+      envelope.gain.exponentialRampToValueAtTime(.0001, now + preset.duration);
+      oscillator.connect(envelope);
+      envelope.connect(audioMaster);
+      oscillator.start(now);
+      oscillator.stop(now + preset.duration + .015);
+
+      if (preset.noise) {
+        const length = Math.ceil(audio.sampleRate * .035);
+        const buffer = audio.createBuffer(1, length, audio.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let index = 0; index < length; index++) samples[index] = (Math.random() * 2 - 1) * Math.exp(-index / (length * .23));
+        const source = audio.createBufferSource();
+        const noiseGain = audio.createGain();
+        source.buffer = buffer;
+        noiseGain.gain.setValueAtTime(level * .3, now);
+        noiseGain.gain.exponentialRampToValueAtTime(.0001, now + .035);
+        source.connect(noiseGain);
+        noiseGain.connect(audioMaster);
+        source.start(now);
+        source.stop(now + .04);
+      }
+    }
+
+    function beginRoomAudio() {
+      if (!soundEnabled || !hasStarted || isPaused || !ambientAudio.paused) return;
+      const playback = ambientAudio.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+    }
+
+    function syncSoundButton() {
+      soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+      soundToggle.setAttribute('aria-label', soundEnabled ? 'Mute game sound' : 'Turn game sound on');
+      soundLabel.textContent = soundEnabled ? 'Sound on' : 'Sound off';
+      soundToggle.querySelector('.sound-icon').textContent = soundEnabled ? '◖))' : '◖×';
+    }
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (audioMaster && audioContext) {
+        audioMaster.gain.setTargetAtTime(soundEnabled ? .55 : 0, audioContext.currentTime, .015);
+      }
+      if (soundEnabled) beginRoomAudio();
+      else {
+        ambientAudio.pause();
+        for (const effect of effectAudio.values()) effect.pause();
+      }
+      syncSoundButton();
+    });
+    document.addEventListener('click', event => {
+      const target = event.target instanceof Element ? event.target.closest('button') : null;
+      if (target) playSynth('ui');
+    });
+    startButton.addEventListener('click', startRun);
+    resumeButton.addEventListener('click', () => setPaused(false));
+    pauseToggle.addEventListener('click', () => setPaused(!isPaused));
+    pauseRestartButton.addEventListener('click', restartRun);
+    endRestartButton.addEventListener('click', restartRun);
+    document.addEventListener('keydown', event => {
+      const pauseKey = event.key === 'Escape' || (event.key.toLowerCase() === 'p' && event.target !== input);
+      if (hasStarted && pauseKey && mode !== 'dead') {
+        event.preventDefault();
+        setPaused(!isPaused);
+      }
+      if (event.code === 'Space' && mode === 'attack' && !isPaused) {
+        event.preventDefault();
+        if (!event.repeat) focusWord();
+      }
+    });
+    document.addEventListener('pointerdown', beginRoomAudio, { once: true });
+    document.addEventListener('keydown', beginRoomAudio, { once: true });
+    input.addEventListener('input', () => {
+      updateWordMeter();
+      if (mode === 'waiting') {
+        instruction.textContent = roundIndex === 2 ? '[ make the last word real ]' : '[ enter ] to make it real';
+      }
+    });
+
+    function syncPauseButton() {
+      pauseToggle.setAttribute('aria-pressed', String(isPaused));
+      pauseToggle.setAttribute('aria-label', isPaused ? 'Resume game' : 'Pause game');
+      pauseLabel.textContent = isPaused ? 'Resume' : 'Pause';
+      pauseToggle.querySelector('.sound-icon').textContent = isPaused ? '▶' : 'Ⅱ';
+    }
+
+    function setPaused(paused) {
+      if (paused === isPaused || mode === 'dead' || !hasStarted) return;
+      if (paused) {
+        playSynth('pause');
+        isPaused = true;
+        pauseAt = performance.now() / 1000;
+        ambientAudio.pause();
+        pausedEffects = [...effectAudio.values()].filter(effect => !effect.paused && !effect.ended);
+        pausedEffects.forEach(effect => effect.pause());
+        if (audioContext) window.setTimeout(() => {
+          if (isPaused && audioContext?.state === 'running') audioContext.suspend().catch(() => {});
+        }, 95);
+      } else {
+        const now = performance.now() / 1000;
+        const frozenTime = pauseAt - gameTimeOffset;
+        gameTimeOffset += now - pauseAt;
+        previousTime = frozenTime;
+        isPaused = false;
+        if (soundEnabled) {
+          if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+          beginRoomAudio();
+          for (const effect of pausedEffects) {
+            const playback = effect.play();
+            if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+          }
+        }
+        pausedEffects = [];
+      }
+      if (!isPaused) playSynth('resume');
+      syncPauseButton();
+      updateControls();
+      if (isPaused) resumeButton.focus({ preventScroll: true });
+      else if (mode === 'waiting') input.focus({ preventScroll: true });
+      else pauseToggle.focus({ preventScroll: true });
+    }
+
+    function focusWord() {
+      if (mode !== 'attack' || isPaused || !focusAvailable || !focusWindowOpen) return false;
+      focusAvailable = false;
+      focusApplied = true;
+      focusWindowOpen = false;
+      focusCount++;
+      totalFocusCount++;
+      updateFocusScore();
+      wordForce = Math.min(1.2, wordForce + .2);
+      fallDuration = 1.55 - wordForce * .72;
+      weightFill.style.width = `${Math.min(100, wordForce * 100)}%`;
+      weightValue.textContent = 'Focused';
+      weightValue.classList.remove('refrain');
+      weightValue.classList.add('focused');
+      weightTrack.setAttribute('aria-valuenow', String(Math.round(clamp(wordForce, 0, 1) * 18)));
+      weightTrack.setAttribute('aria-valuetext', `${Array.from(currentWord).length} letters; focused strike; extra force`);
+      focusPrompt.textContent = 'FOCUSED · THE WORD GOES DEEPER';
+      focusPrompt.classList.remove('is-ready');
+      focusPrompt.classList.add('is-success', 'is-visible');
+      stageProgress.classList.remove('focus-window');
+      stageProgress.classList.add('focused');
+      instruction.textContent = '[ the word goes deeper ]';
+      setStatus('focused strike');
+      if (!reduceMotion) shake = Math.max(shake, 3 + wordForce * 2);
+      playEffect('assets/audio/word-impact.mp3', .18 + wordForce * .08, 1.12);
+      playSynth('focus', .8 + wordForce * .25);
+      popups.push({ x: width * .32, y: height * .53, born: previousTime, text: 'FOCUS', label: '+20% FORCE', accent: true });
+      return true;
+    }
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(width * pixelRatio));
+      canvas.height = Math.max(1, Math.round(height * pixelRatio));
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
+    window.addEventListener('resize', resize);
+    resize();
+
+    function room(time) {
+      const roomProgress = clamp(campaignWords.length / 3, 0, 3);
+      const attachmentCount = campaignReadings.filter(reading => reading.kind === 'attachment').length;
+      const refusalCount = campaignReadings.filter(reading => reading.kind === 'refusal').length;
+      const woundCount = campaignReadings.filter(reading => reading.kind === 'harm').length;
+      const identityCount = campaignReadings.filter(reading => reading.kind === 'identity').length;
+      const unfiledCount = campaignReadings.filter(reading => reading.kind === 'unfiled').length;
+      const responseAge = mode === 'response' ? time - responseAt : -1;
+      const responseStrength = responseAge >= 0 && responseAge < .78 ? 1 - responseAge / .78 : 0;
+      const palette = caseFiles[caseIndex].palette;
+      const wall = ctx.createLinearGradient(0, 0, width, height);
+      wall.addColorStop(0, palette[0]);
+      wall.addColorStop(.52, palette[1]);
+      wall.addColorStop(1, palette[2]);
+      ctx.fillStyle = wall;
+      ctx.fillRect(0, 0, width, height);
+      if (attachmentCount) {
+        ctx.fillStyle = `rgba(139, 91, 58, ${Math.min(.045, attachmentCount * .015)})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+      ctx.fillStyle = `rgba(61, 16, 17, ${roomProgress * .018})`;
+      ctx.fillRect(0, 0, width, height);
+
+      const wash = ctx.createRadialGradient(width * .64, height * .47, 6, width * .64, height * .47, width * .56);
+      wash.addColorStop(0, 'rgba(118, 88, 69, .12)');
+      wash.addColorStop(.55, 'rgba(74, 58, 48, .045)');
+      wash.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, width, height);
+
+      const floorY = height * .84;
+      ctx.strokeStyle = 'rgba(205, 186, 163, .055)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(width, floorY);
+      ctx.stroke();
+
+      // Old seams in the wall and the long vanishing lines in the bare floor.
+      ctx.strokeStyle = 'rgba(214, 195, 172, .027)';
+      for (let x = width * .12; x < width; x += width * .19) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + width * .012, floorY);
+        ctx.stroke();
+      }
+      for (let i = -3; i <= 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(width * (.68 + i * .03), floorY);
+        ctx.lineTo(width * (.68 + i * .19), height);
+        ctx.stroke();
+      }
+
+      // A picture with nothing in it.
+      const frameX = width * .105;
+      const frameY = height * .25;
+      const frameW = Math.min(width * .14, height * .25);
+      const frameH = frameW * .72;
+      ctx.fillStyle = 'rgba(0, 0, 0, .26)';
+      ctx.fillRect(frameX - 6, frameY - 6, frameW + 12, frameH + 12);
+      ctx.strokeStyle = 'rgba(191, 175, 151, .22)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(frameX, frameY, frameW, frameH);
+      ctx.strokeStyle = 'rgba(191, 175, 151, .075)';
+      ctx.strokeRect(frameX + 5, frameY + 5, frameW - 10, frameH - 10);
+      ctx.fillStyle = 'rgba(4, 4, 4, .34)';
+      ctx.fillRect(frameX + 8, frameY + 8, frameW - 16, frameH - 16);
+      ctx.beginPath();
+      ctx.arc(frameX + frameW * .5, frameY + frameH * .51, frameW * .09, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(132, 63, 54, ${.18 + roomProgress * .035})`;
+      ctx.fill();
+      if (roomProgress > 0) {
+        const portraitX = frameX + frameW * .5;
+        ctx.fillStyle = `rgba(122, 54, 48, ${.09 + roomProgress * .055})`;
+        ctx.beginPath();
+        ctx.arc(portraitX, frameY + frameH * .34, frameW * (.022 + roomProgress * .002), 0, Math.PI * 2);
+        ctx.moveTo(portraitX - frameW * .12, frameY + frameH * .82);
+        ctx.quadraticCurveTo(portraitX - frameW * .1, frameY + frameH * .57, portraitX, frameY + frameH * .55);
+        ctx.quadraticCurveTo(portraitX + frameW * .1, frameY + frameH * .57, portraitX + frameW * .12, frameY + frameH * .82);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (responseStrength > 0) {
+        ctx.fillStyle = `rgba(0, 0, 0, ${responseStrength * .44})`;
+        ctx.fillRect(frameX + 7, frameY + 7, frameW - 14, frameH - 14);
+      }
+      if (roomProgress > 0) {
+        ctx.strokeStyle = `rgba(151, 68, 57, ${.08 + roomProgress * .035 + woundCount * .018})`;
+        ctx.lineWidth = .7;
+        for (let crack = 0; crack < Math.min(3, roomProgress + woundCount); crack++) {
+          const crackX = frameX + frameW;
+          const crackY = frameY + frameH * (.2 + crack * .24);
+          ctx.beginPath();
+          ctx.moveTo(crackX, crackY);
+          ctx.lineTo(crackX + width * .012, crackY + height * .012);
+          ctx.lineTo(crackX + width * .009, crackY + height * .026);
+          ctx.lineTo(crackX + width * .032, crackY + height * .04);
+          ctx.stroke();
+        }
+      }
+
+      // A remembered refusal reveals a door where the wall should be.
+      if (refusalCount) {
+        const doorX = width * .865;
+        const doorY = height * .19;
+        const doorW = width * .074;
+        const doorH = height * .65;
+        const doorGap = Math.min(doorW * .12, refusalCount * 2);
+        ctx.strokeStyle = `rgba(154, 92, 76, ${.14 + refusalCount * .055})`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(doorX, doorY, doorW, doorH);
+        ctx.beginPath();
+        ctx.moveTo(doorX + doorW * .17, doorY + doorH * .16);
+        ctx.lineTo(doorX + doorW * .17, doorY + doorH * .82);
+        ctx.moveTo(doorX + doorW * .17, doorY + doorH * .16);
+        ctx.lineTo(doorX + doorW * .84 - doorGap, doorY + doorH * .16);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(193, 105, 77, .48)';
+        ctx.beginPath();
+        ctx.arc(doorX + doorW * .78, doorY + doorH * .55, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // A neglected recorder gives the room its purpose.
+      const deskX = width * .105;
+      const deskW = Math.min(width * .24, 178);
+      const deskTop = floorY - height * .095;
+      ctx.fillStyle = 'rgba(0, 0, 0, .45)';
+      ctx.beginPath();
+      ctx.ellipse(deskX + deskW * .53, floorY + 2, deskW * .7, height * .035, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#191714';
+      ctx.fillRect(deskX + 9, deskTop + 5, 7, floorY - deskTop - 3);
+      ctx.fillRect(deskX + deskW - 16, deskTop + 5, 7, floorY - deskTop - 3);
+      ctx.fillStyle = '#302820';
+      ctx.fillRect(deskX, deskTop, deskW, 7);
+      ctx.fillStyle = 'rgba(193, 160, 121, .2)';
+      ctx.fillRect(deskX + 2, deskTop, deskW - 4, 1);
+      const recorderX = deskX + deskW * .2;
+      const recorderY = deskTop - height * .068;
+      const recorderW = deskW * .64;
+      const recorderH = height * .065;
+      ctx.fillStyle = '#211f1d';
+      ctx.fillRect(recorderX, recorderY, recorderW, recorderH);
+      ctx.strokeStyle = 'rgba(191, 172, 148, .22)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(recorderX + .5, recorderY + .5, recorderW - 1, recorderH - 1);
+      ctx.fillStyle = 'rgba(120, 110, 98, .48)';
+      for (let groove = 0; groove < 4; groove++) {
+        ctx.fillRect(recorderX + recorderW * .56, recorderY + 5 + groove * 3, recorderW * .32, 1);
+      }
+      if (unfiledCount) {
+        ctx.strokeStyle = `rgba(222, 213, 196, ${Math.min(.16, .035 + unfiledCount * .018)})`;
+        ctx.lineWidth = .7;
+        for (let glitch = 0; glitch < Math.min(6, unfiledCount * 2); glitch++) {
+          const y = recorderY + recorderH * (.15 + glitch * .13);
+          ctx.beginPath();
+          ctx.moveTo(recorderX + recorderW * (.55 + (glitch % 2) * .08), y);
+          ctx.lineTo(recorderX + recorderW * .9, y + (glitch % 2 ? 1 : -1));
+          ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = 'rgba(182, 162, 138, .34)';
+      for (const reelX of [recorderX + recorderW * .23, recorderX + recorderW * .44]) {
+        const reelY = recorderY + recorderH * .48;
+        ctx.beginPath();
+        ctx.arc(reelX, reelY, recorderH * .27, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(reelX, reelY, recorderH * .08, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(reelX, reelY);
+        ctx.rotate(reduceMotion ? 0 : time * (1.1 + roomProgress * .45));
+        ctx.beginPath();
+        ctx.moveTo(-recorderH * .2, 0); ctx.lineTo(recorderH * .2, 0);
+        ctx.moveTo(0, -recorderH * .2); ctx.lineTo(0, recorderH * .2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const recorderPulse = Math.max(reduceMotion ? .52 : .35 + (Math.sin(time * 5) + 1) * .21, responseStrength * .92);
+      ctx.fillStyle = `rgba(204, 49, 39, ${recorderPulse})`;
+      ctx.beginPath();
+      ctx.arc(recorderX + recorderW * .91, recorderY + recorderH * .72, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // A weak overhead light. Its flicker grows when the word lands.
+      const impactFlicker = !reduceMotion && mode === 'attack' && time - lastHitAt >= 0 && time - lastHitAt < .22
+        ? (1 - (time - lastHitAt) / .22) * wordForce * .16
+        : 0;
+      const flicker = reduceMotion ? .92 : .92 + Math.sin(time * 1.7) * .035 + Math.sin(time * 7.1) * .012 + impactFlicker;
+      const lampX = width * .69;
+      const lampResponse = (1 - roomProgress * .045) * (responseStrength > 0 && responseAge < .24
+        ? 1 - responseStrength * .88
+        : 1 - responseStrength * .72);
+      ctx.fillStyle = `rgba(185, 146, 111, ${.055 * flicker * lampResponse})`;
+      ctx.beginPath();
+      ctx.moveTo(lampX - 4, 0);
+      ctx.lineTo(lampX - width * .21, floorY);
+      ctx.lineTo(lampX + width * .16, floorY);
+      ctx.lineTo(lampX + 4, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = `rgba(211, 176, 137, ${.36 * lampResponse})`;
+      ctx.fillRect(lampX - 9, 0, 18, 3);
+
+      // A second silhouette slowly separates from the wall behind him.
+      const hauntScale = .72 + roomProgress * .033 + identityCount * .012;
+      ctx.save();
+      ctx.translate(width * (.735 - roomProgress * .006) + (reduceMotion ? 0 : Math.sin(time * .23) * 3), floorY + 4);
+      ctx.scale(hauntScale, hauntScale);
+      const hauntOpacity = .18 + roomProgress * .055 + identityCount * .025 + (reduceMotion ? 0 : Math.sin(time * .8) * .018);
+      ctx.fillStyle = `rgba(18, 5, 5, ${hauntOpacity})`;
+      ctx.beginPath();
+      ctx.ellipse(4, -389, 41 + roomProgress * 3.3, 59 + roomProgress * 5, -.08, 0, Math.PI * 2);
+      ctx.moveTo(-36, -348);
+      ctx.quadraticCurveTo(-82, -336, -91, -275);
+      ctx.lineTo(-116, -130);
+      ctx.quadraticCurveTo(-121, -108, -110, -104);
+      ctx.quadraticCurveTo(-98, -101, -89, -127);
+      ctx.lineTo(-48, -245);
+      ctx.lineTo(-39, -94);
+      ctx.lineTo(-54, -8);
+      ctx.quadraticCurveTo(-57, 9, -43, 10);
+      ctx.lineTo(-7, 8);
+      ctx.lineTo(-9, -101);
+      ctx.lineTo(13, -100);
+      ctx.lineTo(26, -3);
+      ctx.quadraticCurveTo(29, 13, 44, 8);
+      ctx.lineTo(69, 3);
+      ctx.quadraticCurveTo(81, -1, 72, -13);
+      ctx.lineTo(48, -136);
+      ctx.lineTo(45, -257);
+      ctx.quadraticCurveTo(82, -225, 104, -167);
+      ctx.quadraticCurveTo(117, -141, 128, -153);
+      ctx.quadraticCurveTo(137, -165, 120, -197);
+      ctx.lineTo(78, -310);
+      ctx.quadraticCurveTo(67, -344, 36, -350);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      for (const speck of roomDust) {
+        const a = reduceMotion ? .05 : .025 + (Math.sin(time * .55 + speck.phase) + 1) * .025;
+        ctx.fillStyle = `rgba(224, 209, 190, ${a})`;
+        ctx.beginPath();
+        ctx.arc(speck.x * width, speck.y * height, speck.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const vignette = ctx.createRadialGradient(width * .52, height * .48, height * .15, width * .52, height * .48, width * .77);
+      vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vignette.addColorStop(1, 'rgba(0, 0, 0, .53)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, width, height);
+      return floorY;
+    }
+
+    function drawWaitingPrompt() {
+      if (mode !== 'waiting' && mode !== 'rising') return;
+      const x = width * .32;
+      const rising = mode === 'rising';
+      const nextFile = rising && roundIndex === 2 && caseIndex < caseFiles.length - 1;
+      const chapter = caseFiles[caseIndex];
+      const kicker = rising
+        ? nextFile ? `FILE ${String(caseIndex + 1).padStart(2, '0')} SEALED` : 'THE LISTENING ROOM'
+        : `${chapter.title} · WORD ${String(roundIndex + 1).padStart(2, '0')} / 03`;
+      const title = rising ? nextFile ? 'The tape changed sides.' : 'He is coming back.' : chapter.canvasTitle;
+      const hint = rising
+        ? nextFile ? `${caseFiles[caseIndex + 1].title} IS NEXT.` : 'DO NOT LOOK AWAY.'
+        : chapter.canvasHint;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(182, 154, 128, .62)';
+      ctx.font = '8px "Courier New", monospace';
+      ctx.fillText(kicker, x, height * .445, width * .55);
+      ctx.fillStyle = 'rgba(221, 207, 188, .82)';
+      ctx.font = `italic ${Math.max(22, Math.min(34, height * .06))}px Georgia, serif`;
+      ctx.fillText(title, x, height * .51, width * .58);
+      ctx.strokeStyle = 'rgba(163, 69, 59, .36)';
+      ctx.beginPath();
+      ctx.moveTo(x - 28, height * .56);
+      ctx.lineTo(x + 28, height * .56);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(145, 132, 117, .62)';
+      ctx.font = '8px "Courier New", monospace';
+      ctx.fillText(hint, x, height * .595, width * .62);
+      ctx.restore();
+    }
+
+    function drawMan(floorY, time) {
+      const h = Math.min(height * .66, width * .44, 410);
+      const scale = h / 380;
+      const centerX = width * .72;
+      const rootY = floorY - scale * 98;
+      const deathProgress = mode === 'dying'
+        ? smooth((time - deathAt) / fallDuration)
+        : mode === 'rising'
+          ? 1 - smooth((time - riseAt) / riseDuration)
+          : mode === 'dead' || mode === 'response' ? 1 : 0;
+      const impactAge = time - lastHitAt;
+      const jolt = !reduceMotion && mode === 'attack' && impactAge >= 0 && impactAge < .3
+        ? Math.sin((.3 - impactAge) * 52) * (1 - impactAge / .3) * (.045 + wordForce * .095)
+        : 0;
+      const recoil = mode === 'attack' ? Math.min(.08 + wordForce * .27, hitCount * (.015 + wordForce * .025)) : 0;
+      const fallAngle = -deathProgress * (.52 + wordForce * 1.06);
+      const twitch = reduceMotion ? 0 : mode === 'waiting' ? Math.sin(time * 1.15) * .008 : Math.sin(time * 17) * .012 * (mode === 'attack' ? 1 : 0);
+
+      ctx.save();
+      ctx.translate(centerX, rootY);
+      ctx.rotate(fallAngle + jolt + recoil + twitch);
+      ctx.scale(scale, scale);
+
+      // Smudged shadow, then an uncomfortably still, formally dressed figure.
+      ctx.save();
+      ctx.translate(3, 110);
+      ctx.scale(1.5 + deathProgress * .35, .23);
+      ctx.fillStyle = `rgba(0, 0, 0, ${.62 + deathProgress * .17})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 54, 25, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const armLift = mode === 'attack' ? Math.min(1, hitCount / 4) : mode === 'waiting' ? .06 : 0;
+      const leftElbow = [-66 - armLift * 10, -123 - armLift * 20];
+      const leftWrist = [-54 - armLift * 22, -58 - armLift * 86];
+      const rightElbow = [67 + armLift * 12, -125 - armLift * 27];
+      const rightWrist = [57 + armLift * 24, -62 - armLift * 96];
+
+      function limb(points, color, lineWidth) {
+        ctx.beginPath();
+        ctx.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
+
+      // Legs and shoes.
+      ctx.fillStyle = '#242220';
+      ctx.beginPath();
+      ctx.moveTo(-28, -35); ctx.lineTo(-2, -29); ctx.lineTo(-17, 79); ctx.lineTo(-41, 82); ctx.lineTo(-45, 13); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(2, -29); ctx.lineTo(29, -37); ctx.lineTo(45, 13); ctx.lineTo(35, 81); ctx.lineTo(14, 78); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(191, 177, 158, .11)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-25, -12); ctx.lineTo(-34, 65); ctx.moveTo(21, -13); ctx.lineTo(35, 66); ctx.stroke();
+      ctx.fillStyle = '#171514';
+      ctx.beginPath(); ctx.ellipse(-33, 88, 26, 11, -.08, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(34, 88, 27, 11, .08, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(214, 197, 176, .18)';
+      ctx.fillRect(-48, 84, 14, 2); ctx.fillRect(28, 84, 14, 2);
+
+      // Arms behind the jacket.
+      limb([[-43, -216], leftElbow, leftWrist], '#292623', 21);
+      limb([[43, -216], rightElbow, rightWrist], '#302a26', 21);
+      limb([[-43, -216], leftElbow, leftWrist], 'rgba(192, 174, 150, .13)', 2.2);
+      limb([[43, -216], rightElbow, rightWrist], 'rgba(192, 174, 150, .12)', 2.2);
+      for (const hand of [leftWrist, rightWrist]) {
+        ctx.fillStyle = '#aa9888';
+        ctx.beginPath(); ctx.ellipse(hand[0], hand[1] + 9, 8, 12, -.16, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(35, 27, 25, .7)'; ctx.lineWidth = 1;
+        for (let f = -1; f <= 1; f++) {
+          ctx.beginPath(); ctx.moveTo(hand[0] + f * 3, hand[1] + 14); ctx.lineTo(hand[0] + f * 4, hand[1] + 21); ctx.stroke();
+        }
+      }
+
+      // Jacket silhouette, lapels, shirt and narrow red tie.
+      ctx.fillStyle = '#302a27';
+      ctx.beginPath();
+      ctx.moveTo(-48, -227); ctx.lineTo(-25, -244); ctx.lineTo(0, -231);
+      ctx.lineTo(25, -244); ctx.lineTo(48, -227); ctx.lineTo(38, -181);
+      ctx.lineTo(32, -37); ctx.lineTo(-32, -37); ctx.lineTo(-38, -181); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(207, 188, 165, .21)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-45, -222); ctx.lineTo(-37, -183); ctx.lineTo(-34, -64); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(45, -222); ctx.lineTo(37, -183); ctx.lineTo(34, -64); ctx.stroke();
+      ctx.fillStyle = '#c1b3a1';
+      ctx.beginPath(); ctx.moveTo(-22, -241); ctx.lineTo(0, -218); ctx.lineTo(-8, -185); ctx.lineTo(-32, -220); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22, -241); ctx.lineTo(0, -218); ctx.lineTo(8, -185); ctx.lineTo(32, -220); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#713b35';
+      ctx.beginPath(); ctx.moveTo(-6, -217); ctx.lineTo(6, -217); ctx.lineTo(11, -190); ctx.lineTo(2, -174); ctx.lineTo(-9, -190); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(1, -174); ctx.lineTo(10, -190); ctx.lineTo(8, -95); ctx.lineTo(0, -84); ctx.lineTo(-4, -96); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#9a8b78';
+      for (const y of [-146, -113, -79]) { ctx.beginPath(); ctx.arc(0, y, 2, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = 'rgba(7, 7, 7, .48)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-28, -157); ctx.lineTo(-15, -146); ctx.moveTo(28, -151); ctx.lineTo(13, -137); ctx.stroke();
+
+      // Neck and pale, nearly featureless face.
+      ctx.fillStyle = '#9e8d7c';
+      ctx.fillRect(-13, -258, 26, 27);
+      ctx.fillStyle = '#b6a695';
+      ctx.beginPath(); ctx.ellipse(0, -282, 33, 43, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#201b19';
+      ctx.beginPath(); ctx.ellipse(0, -313, 34, 20, 0, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-33, -305); ctx.quadraticCurveTo(-38, -284, -29, -270); ctx.lineTo(-22, -287); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(33, -304); ctx.quadraticCurveTo(38, -283, 27, -271); ctx.lineTo(23, -290); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#29201e';
+      ctx.beginPath(); ctx.ellipse(-12, -284, 6, 9, -.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(12, -284, 6, 9, .1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(174, 48, 39, ${.78 + roundIndex * .07})`;
+      ctx.shadowColor = '#ad3027';
+      ctx.shadowBlur = 2 + roundIndex * 4;
+      ctx.beginPath(); ctx.arc(-12, -283, 1.8 + roundIndex * .35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(12, -283, 1.8 + roundIndex * .35, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(52, 33, 30, .82)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-6, -261); ctx.quadraticCurveTo(0, -258, 7, -262); ctx.stroke();
+      ctx.strokeStyle = 'rgba(238, 218, 191, .19)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-19, -294); ctx.lineTo(-15, -296); ctx.moveTo(10, -297); ctx.lineTo(16, -294); ctx.stroke();
+
+      // Each round leaves more writing under his skin. It never clears when he rises.
+      if (totalHits > 0) {
+        ctx.save();
+        ctx.globalAlpha = .2 + Math.min(.45, totalHits * .045) + Math.sin(time * (13 + roundIndex * 2)) * .08;
+        ctx.strokeStyle = '#a74439';
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = '#a33d34';
+        ctx.shadowBlur = 13;
+        ctx.beginPath();
+        ctx.moveTo(-19, -204); ctx.lineTo(-7, -188); ctx.lineTo(-12, -171);
+        ctx.moveTo(10, -192); ctx.lineTo(20, -176); ctx.lineTo(13, -154);
+        ctx.moveTo(-7, -187); ctx.lineTo(4, -180);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+      return { x: centerX, y: rootY, scale, floorY, h };
+    }
+
+    function drawWord(time) {
+      if (!currentWord || mode === 'dead') return;
+      const elapsed = time - startedAt;
+      const fade = mode === 'waiting' ? .7 + Math.sin(time * 1.6) * .12 : Math.max(.12, 1 - elapsed / Math.max(1.2, letters.length * .12));
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = `italic ${Math.max(24, Math.min(48, height * .085))}px Georgia, serif`;
+      ctx.shadowColor = 'rgba(175, 58, 46, .42)';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#d3c2af';
+      ctx.fillText(currentWord, width * .13, height * .53, width * .35);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(155, 78, 64, .47)';
+      ctx.fillRect(width * .13, height * .53 + 25, Math.min(width * .21, currentWord.length * 10), 1);
+      ctx.restore();
+    }
+
+    function createImpact(letter, point, time) {
+      lastHitAt = time;
+      hitCount++;
+      totalHits++;
+      const impactPoint = { x: clamp(point.x, 8, width - 8), y: clamp(point.y, 8, height - 8) };
+      stageProgress.style.width = `${Math.min(100, (hitCount / letters.length) * 100)}%`;
+      stageProgress.setAttribute('aria-valuenow', String(hitCount));
+      stageProgress.setAttribute('aria-valuemax', String(letters.length));
+      stageProgress.setAttribute('aria-valuetext', `${hitCount} of ${letters.length} letters landed`);
+      instruction.textContent = `[ letter impacts ${hitCount} / ${letters.length} ]`;
+      if (!reduceMotion) shake = Math.max(shake, (3 + Math.min(7, hitCount)) * (.65 + wordForce * .65));
+      if (!reduceMotion) hitFlash = Math.max(hitFlash, .1 + wordForce * .07);
+      if (wordForce >= .62 && !reduceMotion) hitStopRemaining = Math.max(hitStopRemaining, .045 + Math.min(.02, wordForce * .015));
+      playEffect('assets/audio/word-impact.mp3', .12 + wordForce * .13, .88 + wordForce * .22);
+      playSynth('hit', .68 + wordForce * .35);
+      impacts.push({ x: impactPoint.x, y: impactPoint.y, born: time, seed: letter.index * 67 + hitCount * 13 });
+      popups.push({ x: impactPoint.x, y: impactPoint.y - 10, born: time, text: '+1', label: `HIT ${hitCount}/${letters.length}`, accent: wordForce >= .62 });
+      const count = reduceMotion ? 3 : 8 + Math.min(10, currentWord.length);
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + letter.index * .47;
+        const speed = 18 + ((i * 17 + letter.index * 11) % 55);
+        particles.push({
+          x: impactPoint.x, y: impactPoint.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 8,
+          born: time,
+          life: .32 + (i % 5) * .055,
+          size: 1 + (i % 4) * .65,
+          ink: i % 3 === 0
+        });
+      }
+    }
+
+    function drawAttacks(time, man) {
+      if (mode !== 'attack') {
+        focusWindowOpen = false;
+        return;
+      }
+      focusWindowOpen = false;
+      const elapsed = time - startedAt;
+      const targetBaseY = man.y;
+      for (const letter of letters) {
+        const delay = letter.index * .105;
+        const duration = .48 + (letter.index % 4) * .045;
+        const progress = (elapsed - delay) / duration;
+        if (!letter.hit && focusAvailable && !isPaused && progress >= .58 && progress <= .9) focusWindowOpen = true;
+        const targetX = man.x + Math.sin(letter.index * 8.3) * man.scale * 23;
+        const targetY = targetBaseY - (135 + (letter.index % 4) * 36) * man.scale;
+        if (!letter.hit && progress > .91) {
+          letter.hit = true;
+          createImpact(letter, { x: targetX, y: targetY }, time);
+        }
+        if (progress < 0 || progress > 1 || letter.hit) continue;
+        const t = smooth(progress);
+        const x = width * .32 + (targetX - width * .32) * t;
+        const y = height * .53 + (targetY - height * .53) * t - Math.sin(progress * Math.PI) * height * .105;
+        ctx.save();
+        ctx.strokeStyle = `rgba(164, 58, 47, ${.06 + progress * .16})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 7]);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - (targetX - width * .32) * .075, y - (targetY - height * .53) * .075);
+        ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((progress * 2.4 - 1.2) * (letter.index % 2 ? -1 : 1));
+        const fontSize = Math.max(22, Math.min(39, height * .065));
+        ctx.font = `bold ${fontSize}px Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = '#b33c34';
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = '#ede1ce';
+        ctx.fillText(letter.char, 0, 0);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(169, 48, 39, .76)';
+        ctx.fillRect(-2, fontSize * .55, 4, fontSize * .2);
+        ctx.restore();
+      }
+      const focusReady = focusWindowOpen && focusAvailable && !isPaused;
+      focusPrompt.classList.toggle('is-ready', focusReady);
+      stageProgress.classList.toggle('focus-window', focusReady);
+      if (focusAvailable && !focusApplied) {
+        focusPrompt.textContent = focusReady ? 'SPACE / TAP · STRIKE NOW' : 'SPACE / TAP · WAIT FOR A LETTER';
+      }
+    }
+
+    function drawImpacts(time) {
+      impacts = impacts.filter(impact => time - impact.born < .65);
+      for (const impact of impacts) {
+        const age = time - impact.born;
+        const radius = 5 + age * 29;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - age / .48);
+        ctx.strokeStyle = '#a3453b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(impact.x, impact.y, radius, 0, Math.PI * 1.45);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(143, 42, 35, .65)';
+        ctx.beginPath();
+        ctx.arc(impact.x, impact.y, 2 + age * 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      particles = particles.filter(p => time - p.born < p.life);
+      for (const p of particles) {
+        const age = time - p.born;
+        const t = age / p.life;
+        const x = clamp(p.x + p.vx * age, 0, width);
+        const y = clamp(p.y + p.vy * age + 32 * age * age, 0, height);
+        ctx.globalAlpha = 1 - t;
+        ctx.fillStyle = p.ink ? '#87362f' : '#d1a991';
+        ctx.beginPath();
+        ctx.arc(x, y, p.size * (1 - t * .5), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      popups = popups.filter(popup => time - popup.born < .72);
+      for (const popup of popups) {
+        const age = time - popup.born;
+        const t = smooth(age / .72);
+        const x = clamp(popup.x, 18, width - 18);
+        const y = reduceMotion ? clamp(popup.y, 16, height - 16) : clamp(popup.y - t * 22, 16, height - 16);
+        ctx.save();
+        ctx.globalAlpha = 1 - age / .72;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = popup.accent ? '#e4bf8e' : '#d0b7a3';
+        ctx.font = 'bold 12px "Courier New", monospace';
+        ctx.fillText(popup.text, x, y);
+        ctx.fillStyle = 'rgba(219, 205, 190, .78)';
+        ctx.font = '7px "Courier New", monospace';
+        ctx.fillText(popup.label, x, clamp(y + 11, 8, height - 8));
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawCollapseCaption(time) {
+      if (mode !== 'response') return;
+      const age = time - responseAt;
+      const fadeIn = smooth(age / .09);
+      const fadeOut = 1 - smooth((age - .62) / .32);
+      const opacity = fadeIn * fadeOut;
+      if (opacity <= 0) return;
+      const x = width * .32;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(179, 132, 111, .82)';
+      ctx.font = '8px "Courier New", monospace';
+      ctx.fillText(`THE ROOM FILED IT AS ${currentReading.label}`, x, height * .445);
+      ctx.fillStyle = '#ded0c1';
+      ctx.shadowColor = 'rgba(163, 69, 59, .28)';
+      ctx.shadowBlur = 10;
+      ctx.font = `italic ${Math.max(19, Math.min(29, height * .058))}px Georgia, serif`;
+      ctx.fillText(`“${currentWord}”`, x, height * .505, width * .52);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(181, 161, 140, .78)';
+      ctx.font = '8px "Courier New", monospace';
+      ctx.fillText(currentReading.reply, x, height * .56, width * .72);
+      ctx.restore();
+    }
+
+    function drawPauseCard() {
+      if (!isPaused) return;
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 5, 5, .76)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#d8c9b8';
+      ctx.font = `italic ${Math.max(24, Math.min(38, height * .075))}px Georgia, serif`;
+      ctx.fillText('Paused', width * .5, height * .46);
+      ctx.fillStyle = '#9a776b';
+      ctx.font = '9px "Courier New", monospace';
+      ctx.fillText('THE ROOM WILL WAIT.', width * .5, height * .54);
+      ctx.restore();
+    }
+
+    function getEndingLine() {
+      const totalLetters = campaignWords.reduce((sum, word) => sum + Array.from(word).length, 0);
+      const uniqueWords = new Set(campaignWords.map(normalizeWord));
+      const readingKinds = new Set(campaignReadings.map(reading => reading.kind));
+      if (totalFocusCount === caseFiles.length * 3) return 'YOU MADE THE ROOM HEAR ALL NINE.';
+      if (uniqueWords.size < campaignWords.length) return 'IT LEARNED THE WORD YOU REPEATED.';
+      if (campaignReadings.length >= 3 && readingKinds.size === 1 && campaignReadings[0].kind !== 'unfiled') {
+        return `IT FILED EVERY MEMORY AS ${campaignReadings[0].label}.`;
+      }
+      if (readingKinds.size >= 4) return 'THE TAPE COULD NOT HOLD ONE STORY.';
+      return totalLetters >= 75 ? 'YOU HAVE GIVEN IT A NAME.' : 'IT LEARNED YOUR VOICE.';
+    }
+
+    function drawDeathCard(time) {
+      if (mode !== 'dead') return;
+      const fade = smooth((time - deathAt - .12) / .8);
+      if (!fade) return;
+      const endingLine = getEndingLine();
+      ctx.save();
+      ctx.fillStyle = `rgba(7, 6, 6, ${.48 * fade})`;
+      ctx.fillRect(0, 0, width, height);
+      const x = width * .32;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = '#c7b7a5';
+      ctx.font = `italic ${Math.max(20, Math.min(31, height * .055))}px Georgia, serif`;
+      ctx.fillText('The room is quiet. You are not.', x, height * .22);
+      ctx.fillStyle = '#a14c40';
+      ctx.font = `bold ${Math.max(27, Math.min(50, height * .085))}px Georgia, serif`;
+      ctx.shadowColor = 'rgba(150, 53, 44, .55)';
+      ctx.shadowBlur = 18;
+      ctx.fillText(`“${recordedWords[2] || currentWord}”`, x, height * .33, width * .48);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#8a8177';
+      ctx.font = '10px "Courier New", monospace';
+      ctx.fillText('THE TAPE KEPT EVERY WORD.', x, height * .415);
+      ctx.fillStyle = 'rgba(185, 157, 133, .9)';
+      ctx.font = '10px "Courier New", monospace';
+      recordedWords.forEach((word, index) => {
+        const reading = wordReadings[index] || { label: 'UNFILED SOUND' };
+        ctx.fillText(`${String(index + 1).padStart(2, '0')} · “${word}”  /  ${reading.label}`, x, height * (.465 + index * .05), width * .58);
+      });
+      ctx.fillStyle = '#b05b4d';
+      ctx.font = '8px "Courier New", monospace';
+      ctx.fillText('THE ROOM\'S FINAL READING', x, height * .605);
+      ctx.font = '10px "Courier New", monospace';
+      ctx.fillText(endingLine, x, height * .64, width * .58);
+      ctx.fillStyle = '#b69a79';
+      ctx.font = '9px "Courier New", monospace';
+      ctx.fillText(`FOCUSED STRIKES · ${focusCount} / 3`, x, height * .69);
+      ctx.fillStyle = '#8e8275';
+      ctx.font = '8px "Courier New", monospace';
+      ctx.fillText('THE TAPE IS STILL RUNNING.', x, height * .735);
+      ctx.fillText('SELECT BEGIN AGAIN TO RETURN.', x, height * .78);
+      ctx.restore();
+    }
+
+    function setStatus(text) {
+      if (text === lastStatus) return;
+      subjectStatus.textContent = text;
+      lastStatus = text;
+    }
+
+    function syncOverlays() {
+      const startHidden = hasStarted;
+      const pauseHidden = !hasStarted || !isPaused;
+      const endHidden = !hasStarted || mode !== 'dead';
+      startOverlay.classList.toggle('is-hidden', startHidden);
+      pauseOverlay.classList.toggle('is-hidden', pauseHidden);
+      endOverlay.classList.toggle('is-hidden', endHidden);
+      startOverlay.setAttribute('aria-hidden', String(startHidden));
+      pauseOverlay.setAttribute('aria-hidden', String(pauseHidden));
+      endOverlay.setAttribute('aria-hidden', String(endHidden));
+    }
+
+    function updateEndSummary() {
+      const testimony = caseRecords.map((record, fileIndex) => {
+        const words = record.words.map(word => `“${word}” · ${getWordReading(word).label}`).join(' / ');
+        return `FILE ${String(fileIndex + 1).padStart(2, '0')} · ${record.title}: ${words}`;
+      }).join('  —  ');
+      const heaviest = campaignWords.reduce((best, word) => Array.from(word).length > Array.from(best).length ? word : best, '');
+      endTestimony.textContent = testimony || 'The tape has nothing to play back.';
+      endHits.textContent = String(totalHits);
+      endFocus.textContent = `${totalFocusCount} / ${caseFiles.length * 3}`;
+      endHeaviest.textContent = heaviest ? heaviest.toUpperCase() : '—';
+      endReading.textContent = getEndingLine();
+    }
+
+    function startRun() {
+      hasStarted = true;
+      isPaused = false;
+      syncPauseButton();
+      if (savedProgress && !savedProgress.completed && (savedProgress.recordedWords.length || savedProgress.caseRecords.length)) {
+        caseIndex = clamp(savedProgress.caseIndex, 0, caseFiles.length - 1);
+        caseRecords = savedProgress.caseRecords.map(record => ({ title: record.title, words: record.words.slice(0, 3) }));
+        recordedWords = savedProgress.recordedWords.slice(0, 2);
+        wordReadings = recordedWords.map(getWordReading);
+        campaignWords = savedProgress.campaignWords.slice(0, caseFiles.length * 3);
+        campaignReadings = campaignWords.map(getWordReading);
+        focusCount = savedProgress.focusCount;
+        totalFocusCount = savedProgress.totalFocusCount;
+        totalHits = savedProgress.totalHits;
+        roundIndex = recordedWords.length;
+        mode = 'waiting';
+        currentWord = '';
+        currentReading = { kind: 'unfiled', label: 'UNFILED SOUND', reply: 'THE ROOM KEPT THE SOUND, NOT THE MEANING.' };
+        focusAvailable = true;
+        focusWindowOpen = false;
+        focusApplied = false;
+        input.value = '';
+        updateFocusScore();
+        updateWordMeter('');
+        updateRecord();
+      } else {
+        clearProgress();
+        resetStory();
+      }
+      syncOverlays();
+      updateControls();
+      beginRoomAudio();
+      playSynth('start');
+      input.focus({ preventScroll: true });
+    }
+
+    function restartRun() {
+      hasStarted = true;
+      isPaused = false;
+      syncPauseButton();
+      clearProgress();
+      resetStory();
+      syncOverlays();
+      updateControls();
+      beginRoomAudio();
+      playSynth('start');
+      input.focus({ preventScroll: true });
+    }
+
+    function updateControls() {
+      const busy = isPaused || mode === 'attack' || mode === 'dying' || mode === 'response' || mode === 'rising';
+      input.disabled = !hasStarted || busy || mode === 'dead';
+      button.disabled = !hasStarted || busy;
+      pauseToggle.disabled = !hasStarted || mode === 'dead';
+      syncOverlays();
+      ambientAudio.volume = Math.max(0, Math.min(1, .14 + (caseIndex * 3 + roundIndex) * .018));
+      updateRecord();
+      focusPrompt.classList.toggle('is-visible', hasStarted && mode === 'attack' && !isPaused);
+      if (mode !== 'attack' || isPaused || !hasStarted) {
+        focusWindowOpen = false;
+        focusPrompt.classList.remove('is-ready');
+        stageProgress.classList.remove('focus-window');
+      }
+      if (!hasStarted) {
+        consoleLabel.textContent = 'Three files. Nine words.';
+        instruction.textContent = '[ begin when ready ]';
+        button.textContent = 'Waiting…';
+        setStatus('awaiting testimony');
+        return;
+      }
+      if (isPaused) {
+        consoleLabel.textContent = 'The room is holding its breath.';
+        instruction.textContent = '[ press escape or resume when ready ]';
+        button.textContent = 'Paused';
+        setStatus('paused');
+        return;
+      }
+      if (mode === 'waiting') {
+        consoleLabel.textContent = getRoundPrompt();
+        instruction.textContent = roundIndex === 2 ? '[ make the last word real ]' : '[ enter ] to make it real';
+        button.innerHTML = roundIndex === 2
+          ? caseIndex === caseFiles.length - 1 ? 'Seal the tape <span aria-hidden="true">↗</span>' : 'Close file <span aria-hidden="true">↗</span>'
+          : 'Speak <span aria-hidden="true">↗</span>';
+        input.placeholder = rounds[roundIndex].placeholder;
+        setStatus(caseIndex === 0 && roundIndex === 0 ? 'waiting' : `file ${caseIndex + 1} listening closer`);
+      } else if (mode === 'attack') {
+        instruction.textContent = currentIsRefrain ? '[ the room remembers this word ]' : '[ the word is out ]';
+        button.textContent = 'In motion…';
+        setStatus(currentIsRefrain ? 'the room remembers this word' : 'under attack');
+      } else if (mode === 'dying') {
+        instruction.textContent = '[ there is no taking it back ]';
+        button.textContent = 'No reply';
+        setStatus('not responding');
+      } else if (mode === 'response') {
+        instruction.textContent = `[ heard as ${currentReading.label.toLowerCase()} ]`;
+        button.textContent = 'Recorded…';
+        setStatus(currentReading.reply.toLowerCase());
+      } else if (mode === 'rising') {
+        instruction.textContent = roundIndex === 2 && caseIndex < caseFiles.length - 1 ? '[ the next file is opening ]' : '[ the room is putting him back ]';
+        button.textContent = roundIndex === 2 && caseIndex < caseFiles.length - 1 ? 'New file…' : 'Stand still…';
+        setStatus(roundIndex === 2 && caseIndex < caseFiles.length - 1 ? 'the next file is opening' : 'standing again');
+      } else {
+        consoleLabel.textContent = 'All three files are complete.';
+        instruction.textContent = '[ the tape has your voice ]';
+        button.innerHTML = 'Begin again <span aria-hidden="true">↗</span>';
+        input.placeholder = 'the tape is still running';
+        setStatus('campaign complete');
+        const testimony = caseRecords.map((record, fileIndex) => `File ${fileIndex + 1}: ${record.words.map(word => `${word}, heard as ${getWordReading(word).label}`).join(', ')}`).join('. ');
+        endingSummary.textContent = `The three-file testimony is complete. ${testimony}. The room's final reading: ${getEndingLine()}. Activate Begin again to replay.`;
+        updateEndSummary();
+        endRestartButton.focus({ preventScroll: true });
+      }
+    }
+
+    function resetStory() {
+      mode = 'waiting';
+      currentWord = '';
+      currentIsRefrain = false;
+      letters = [];
+      particles = [];
+      impacts = [];
+      popups = [];
+      hitFlash = 0;
+      hitStopRemaining = 0;
+      recordedWords = [];
+      wordReadings = [];
+      currentReading = { kind: 'unfiled', label: 'UNFILED SOUND', reply: 'THE ROOM KEPT THE SOUND, NOT THE MEANING.' };
+      endingSummary.textContent = '';
+      focusAvailable = true;
+      focusWindowOpen = false;
+      focusApplied = false;
+      focusCount = 0;
+      totalFocusCount = 0;
+      caseIndex = 0;
+      campaignWords = [];
+      campaignReadings = [];
+      caseRecords = [];
+      updateFocusScore();
+      focusPrompt.classList.remove('is-visible', 'is-ready', 'is-success');
+      stageProgress.classList.remove('focus-window', 'focused');
+      roundIndex = 0;
+      hitCount = 0;
+      totalHits = 0;
+      wordForce = 0;
+      fallDuration = 1.55;
+      lastHitAt = -10;
+      deathAt = 0;
+      riseAt = 0;
+      responseAt = 0;
+      shake = 0;
+      lastStatus = '';
+      input.value = '';
+      stageProgress.style.width = '0%';
+      stageProgress.setAttribute('aria-valuenow', '0');
+      stageProgress.setAttribute('aria-valuemax', '18');
+      stageProgress.setAttribute('aria-valuetext', 'No letters have landed');
+      updateWordMeter('');
+      updateControls();
+      input.focus({ preventScroll: true });
+    }
+
+    function submitWord(event) {
+      event.preventDefault();
+      if (!hasStarted || isPaused) return;
+      if (mode === 'dead') {
+        restartRun();
+        return;
+      }
+      if (mode !== 'waiting') return;
+      const rawWord = input.value.trim();
+      if (!rawWord) {
+        input.focus();
+        return;
+      }
+      if (/\s/.test(rawWord)) {
+        instruction.textContent = '[ one word only ]';
+        input.focus();
+        return;
+      }
+      const word = Array.from(rawWord).slice(0, 18).join('');
+      currentWord = word;
+      currentReading = getWordReading(word);
+      wordReadings.push(currentReading);
+      const isRefrain = wordHasRefrain(word);
+      currentIsRefrain = isRefrain;
+      wordForce = getWordForce(word, isRefrain);
+      fallDuration = 1.55 - wordForce * .72;
+      letters = Array.from(word).map((char, index) => ({ char, index, hit: false }));
+      particles = [];
+      impacts = [];
+      popups = [];
+      hitFlash = 0;
+      hitStopRemaining = 0;
+      hitCount = 0;
+      lastHitAt = -10;
+      stageProgress.style.width = '0%';
+      stageProgress.setAttribute('aria-valuenow', '0');
+      stageProgress.setAttribute('aria-valuemax', String(letters.length));
+      stageProgress.setAttribute('aria-valuetext', `0 of ${letters.length} letters landed`);
+      stageProgress.classList.remove('focus-window', 'focused');
+      focusAvailable = true;
+      focusWindowOpen = false;
+      focusApplied = false;
+      focusPrompt.textContent = 'SPACE / TAP · WAIT FOR A LETTER';
+      focusPrompt.classList.remove('is-ready', 'is-success');
+      updateWordMeter(word);
+      recordedWords.push(word);
+      campaignWords.push(word);
+      campaignReadings.push(currentReading);
+      mode = 'attack';
+      startedAt = performance.now() / 1000 - gameTimeOffset;
+      input.value = '';
+      beginRoomAudio();
+      playSynth('speak', .75 + wordForce * .3);
+      updateControls();
+    }
+
+    form.addEventListener('submit', submitWord);
+    canvas.addEventListener('pointerdown', event => {
+      if (mode === 'attack' && !isPaused) {
+        event.preventDefault();
+        focusWord();
+      } else if (!input.disabled) {
+        input.focus();
+      }
+    });
+
+    function frame(timestamp) {
+      const wallTime = timestamp / 1000;
+      const rawTime = (isPaused ? pauseAt : wallTime) - gameTimeOffset;
+      const wallDelta = lastFrameTimestamp ? Math.min(.05, Math.max(0, wallTime - lastFrameTimestamp)) : 0;
+      lastFrameTimestamp = wallTime;
+      let time = rawTime;
+      if (!isPaused && hitStopRemaining > 0) {
+        const held = Math.min(wallDelta, hitStopRemaining);
+        hitStopRemaining -= held;
+        gameTimeOffset += held;
+        time = rawTime - held;
+      }
+      const dt = Math.min(.05, Math.max(0, time - previousTime));
+      previousTime = time;
+      shake = Math.max(0, shake - dt * 24);
+      hitFlash = Math.max(0, hitFlash - dt * 2.6);
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      if (!isPaused && shake > .1) ctx.translate(Math.sin(time * 71) * shake * .48, Math.cos(time * 57) * shake * .31);
+      const floorY = room(time);
+      drawWaitingPrompt();
+      drawWord(time);
+      const man = drawMan(floorY, time);
+      drawAttacks(time, man);
+      drawImpacts(time);
+      if (hitFlash > .005) {
+        ctx.fillStyle = `rgba(181, 45, 38, ${hitFlash * .32})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+      if (mode === 'attack') {
+        const last = letters[letters.length - 1];
+        const end = last.index * .105 + .48 + (last.index % 4) * .045 + .22;
+        if (time - startedAt > end) {
+          mode = 'dying';
+          deathAt = time;
+          updateControls();
+        }
+      } else if (mode === 'dying' && time - deathAt > fallDuration + .12) {
+        if (!reduceMotion) shake = Math.max(shake, 8 + wordForce * 7);
+        impacts.push({ x: man.x, y: man.floorY - 3, born: time, seed: totalHits * 31 });
+        for (let i = 0; i < (reduceMotion ? 4 : 18); i++) {
+          const angle = Math.PI + (i / 17) * Math.PI;
+          const speed = 12 + ((i * 19) % 34);
+          particles.push({
+            x: man.x, y: man.floorY - 2,
+            vx: Math.cos(angle) * speed,
+            vy: -8 - Math.abs(Math.sin(angle)) * speed,
+            born: time, life: .35 + (i % 4) * .07,
+            size: 1.2 + (i % 3) * .7, ink: i % 3 === 0
+          });
+        }
+        playEffect('assets/audio/subject-collapse.mp3', .42 + wordForce * .16, .9 + wordForce * .12);
+        playEffect('assets/audio/tape-reply.mp3', .22 + wordForce * .08, .93 + wordForce * .12);
+        playSynth('collapse', .85 + wordForce * .3);
+        playSynth('record', .8 + wordForce * .25);
+        mode = 'response';
+        responseAt = time;
+        updateControls();
+      } else if (mode === 'response' && time - responseAt > responseDuration) {
+        if (roundIndex < rounds.length - 1 || caseIndex < caseFiles.length - 1) {
+          mode = 'rising';
+          riseAt = time;
+          riseDuration = roundIndex < rounds.length - 1 ? .94 + roundIndex * .12 : 1.28 + caseIndex * .12;
+          playEffect('assets/audio/subject-rises.mp3', .26 + wordForce * .06, .92 + roundIndex * .04);
+          playSynth('rise', .72 + roundIndex * .12);
+        } else {
+          caseRecords.push({ title: caseFiles[caseIndex].title, words: recordedWords.slice(0, 3) });
+          mode = 'dead';
+          deathAt = time;
+          persistProgress(true);
+          playSynth('finish');
+        }
+        updateControls();
+      } else if (mode === 'rising' && time - riseAt > riseDuration) {
+        if (roundIndex < rounds.length - 1) {
+          roundIndex++;
+        } else {
+          caseRecords.push({ title: caseFiles[caseIndex].title, words: recordedWords.slice(0, 3) });
+          caseIndex++;
+          roundIndex = 0;
+          recordedWords = [];
+          wordReadings = [];
+          focusCount = 0;
+          currentReading = { kind: 'unfiled', label: 'UNFILED SOUND', reply: 'THE ROOM KEPT THE SOUND, NOT THE MEANING.' };
+          playSynth('start', .7);
+        }
+        mode = 'waiting';
+        currentWord = '';
+        currentIsRefrain = false;
+        hitCount = 0;
+        lastHitAt = -10;
+        particles = [];
+        impacts = [];
+        popups = [];
+        stageProgress.style.width = '0%';
+        stageProgress.setAttribute('aria-valuenow', '0');
+        stageProgress.setAttribute('aria-valuemax', '18');
+        stageProgress.setAttribute('aria-valuetext', 'No letters have landed');
+        stageProgress.classList.remove('focus-window', 'focused');
+        focusAvailable = true;
+        focusWindowOpen = false;
+        focusApplied = false;
+        updateFocusScore();
+        focusPrompt.classList.remove('is-ready', 'is-success');
+        updateWordMeter('');
+        persistProgress(false);
+        refreshStartNote();
+        updateControls();
+        input.focus({ preventScroll: true });
+      }
+      drawCollapseCaption(time);
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    savedProgress = loadProgress();
+    refreshStartNote();
+    updateWordMeter();
+    updateFocusScore();
+    syncSoundButton();
+    syncPauseButton();
+    updateControls();
+    requestAnimationFrame(frame);
+    window.addEventListener('load', () => startButton.focus({ preventScroll: true }));
+  </script>
+    <div id="sj-credit" aria-hidden="false">Made by Slick Jacket with AI.</div>
+    <style>
+      #sj-credit { position: fixed; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2147483000; pointer-events: none; font: 500 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; color: rgba(160,150,140,.55); text-shadow: 0 1px 2px rgba(0,0,0,.6); white-space: nowrap; }
+    </style>
+</body>
+</html>
