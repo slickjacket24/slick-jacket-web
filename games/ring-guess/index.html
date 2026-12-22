@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Pick a fighter, set a virtual wager, and watch the hidden ratings decide fight night. Build your streak and claim the championship." />
+    <meta name="theme-color" content="#03070d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ring Guess — Championship Night" />
+    <meta property="og:description" content="Pick a corner, wager your bankroll, and watch the championship bout unfold." />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Ring Guess — Championship Night</title>
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <link rel="stylesheet" href="./game-defaults.css" />
+    <script src="./game-defaults.js" defer></script>
+    <style>
+      :root { --cyan:#27e4f2; --coral:#ff675d; --ink:#081019; --cream:#f7edda; --gold:#ffc85c; }
+      * { box-sizing: border-box; }
+      html, body, #game-container { width:100%; height:100%; min-height:100%; margin:0; overflow:hidden; background:#03070d; }
+      body { min-height:100vh; min-height:100dvh; font-family:Inter,system-ui,sans-serif; color:white; touch-action:manipulation; overscroll-behavior:none; -webkit-text-size-adjust:100%; }
+      button { font:inherit; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+      button, .brand, .versus, .health { user-select:none; }
+      #game-container { display:grid; place-items:center; min-height:100vh; min-height:100dvh; background:radial-gradient(circle at 50% 20%,#17263a 0,#080d15 42%,#020407 100%); }
+      .game-shell { position:relative; width:min(100vw,177.78vh); width:min(100vw,177.78dvh); height:min(100vh,56.25vw); height:min(100dvh,56.25vw); overflow:hidden; background:#07101b; box-shadow:0 0 90px #000; }
+      canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+      .topbar { position:absolute; inset:0 0 auto; height:13%; display:flex; align-items:center; justify-content:space-between; padding:1.7% 3%; background:linear-gradient(#06101beb,transparent); pointer-events:none; }
+      .brand { font:900 clamp(18px,2.1vw,40px)/.85 'Barlow Condensed'; letter-spacing:.06em; text-transform:uppercase; font-style:italic; text-shadow:0 3px 0 #000; }
+      .brand small { display:block; color:var(--gold); font:800 clamp(8px,.62vw,12px)/1 Inter; letter-spacing:.32em; margin-bottom:.45em; font-style:normal; }
+      .top-right { display:flex; align-items:center; gap:.8vw; }
+      .recent-history { position:absolute; z-index:2; top:3.2%; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px; max-width:min(46vw,560px); padding:5px 8px; border:1px solid #ffffff24; border-radius:999px; background:#07111dcc; box-shadow:0 5px 18px #0006; white-space:nowrap; pointer-events:none; }
+      .history-label { color:#8295a9; font:800 clamp(6px,.44vw,9px) Inter,sans-serif; letter-spacing:.13em; }
+      .history-list { display:flex; align-items:center; gap:4px; min-width:0; }
+      .history-chip, .history-empty { display:inline-flex; align-items:center; gap:4px; padding:3px 6px; border-radius:999px; background:#ffffff0c; color:#e5edf5; font:800 clamp(7px,.48vw,10px) Inter,sans-serif; letter-spacing:.02em; text-transform:uppercase; }
+      .history-chip::before { content:""; width:5px; height:5px; flex:0 0 5px; border-radius:50%; background:#a8b5c2; }
+      .history-chip[data-corner="0"]::before { background:var(--cyan); box-shadow:0 0 7px #27e4f288; }
+      .history-chip[data-corner="1"]::before { background:var(--coral); box-shadow:0 0 7px #ff675d88; }
+      .history-empty { color:#71849a; font-size:clamp(6px,.42vw,8px); }
+      .bank, .pick-record { display:flex; align-items:center; gap:.9vw; background:#07111de8; border:1px solid #ffffff2c; border-radius:12px; padding:.65% 1.1%; box-shadow:0 8px 30px #0008; }
+      .bank-label { color:#a9b8c9; text-transform:uppercase; font:800 clamp(7px,.55vw,11px) Inter; letter-spacing:.15em; }
+      #bankroll { color:var(--gold); font:900 clamp(20px,2vw,39px) 'Barlow Condensed'; min-width:5ch; text-align:right; }
+      .pick-record { gap:.55vw; padding-right:1.2vw; }
+      .pick-record strong { color:#f5f8fc; font:900 clamp(18px,1.45vw,29px) 'Barlow Condensed'; }
+      .pick-record small { color:#8295a9; font-size:clamp(6px,.45vw,9px); font-weight:800; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; }
+      #pause, #mute { pointer-events:auto; width:clamp(30px,2.5vw,48px); aspect-ratio:1; border-radius:50%; border:1px solid #ffffff30; background:#111d2a; color:white; cursor:pointer; font-size:clamp(12px,1vw,20px); }
+      #pause:disabled { display:none; }
+      .versus { position:absolute; top:13%; left:50%; transform:translateX(-50%); text-align:center; text-shadow:0 3px 10px #000; width:54%; }
+      .round-label { display:inline-block; color:var(--gold); background:#08111ddd; border:1px solid #ffc85c55; padding:.4em 1.2em; border-radius:999px; font:800 clamp(7px,.55vw,11px) Inter; letter-spacing:.2em; text-transform:uppercase; }
+      #match-title { margin:.32em 0 0; font:900 clamp(19px,2vw,38px)/1 'Barlow Condensed'; text-transform:uppercase; letter-spacing:.04em; }
+      .health { position:absolute; top:21.5%; width:29%; }
+      .health.left { left:10%; } .health.right { right:10%; text-align:right; }
+      .fighter-name { font:900 clamp(12px,1.25vw,24px) 'Barlow Condensed'; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.35em; text-shadow:0 2px 4px #000; }
+      .bar { height:clamp(7px,.75vw,14px); background:#03070bcc; border:2px solid #eaf6ff88; transform:skewX(-10deg); overflow:hidden; box-shadow:0 2px 8px #000; }
+      .bar > i { display:block; height:100%; width:100%; transition:width .24s ease-out; background:linear-gradient(90deg,#12a9b7,var(--cyan)); box-shadow:0 0 18px var(--cyan); }
+      .right .bar > i { margin-left:auto; background:linear-gradient(90deg,var(--coral),#b83138); box-shadow:0 0 18px var(--coral); }
+      .control-deck { position:absolute; left:4%; right:4%; bottom:3%; height:25%; display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:1.2%; }
+      .card { background:linear-gradient(145deg,#101d2bea,#07111cee); border:1px solid #ffffff27; border-radius:16px; box-shadow:0 13px 40px #000a, inset 0 1px #ffffff12; min-width:0; }
+      .fighter-card { position:relative; padding:5.5% 7%; cursor:pointer; color:white; text-align:left; transition:.15s; overflow:hidden; }
+      .fighter-card:hover:not(:disabled) { transform:translateY(-3px); border-color:#ffffff62; }
+      .fighter-card.selected { outline:3px solid var(--cyan); background:linear-gradient(145deg,#12303bea,#07111cee); box-shadow:0 0 0 1px #27e4f288,0 0 26px #27e4f255,inset 0 1px #ffffff12; animation:cornerPulse 1.8s ease-in-out infinite; }
+      .fighter-card.right.selected { outline-color:var(--coral); background:linear-gradient(215deg,#3b1b22ea,#07111cee); box-shadow:0 0 0 1px #ff675d88,0 0 26px #ff675d55,inset 0 1px #ffffff12; }
+      @keyframes cornerPulse { 50% { filter:brightness(1.13); } }
+      .fighter-card:focus-visible, .action:focus-visible, .quick-bet:focus-visible, .step:focus-visible, #mute:focus-visible, #pause:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+      .fighter-card:disabled { cursor:default; }
+      .fighter-card.live-call-ready { border-color:#ffc85c99; box-shadow:0 0 18px #ffc85c22,inset 0 1px #ffffff12; }
+      .fighter-card.live-call-ready .corner { color:#ffe09a; }
+      .fighter-card.live-called { outline:3px solid var(--gold); outline-offset:1px; }
+      .corner { color:#8fa2b7; font:800 clamp(7px,.55vw,11px) Inter; letter-spacing:.17em; text-transform:uppercase; }
+      .fighter-card h2 { margin:.18em 0 .12em; font:900 clamp(18px,1.7vw,33px)/1 'Barlow Condensed'; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .record { display:block; color:#c0ccd7; font-size:clamp(7px,.65vw,13px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .stats { display:block; margin-top:.55em; color:#8094a9; font:800 clamp(6px,.5vw,10px) Inter; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .stats.revealed { color:#f5d78c; }
+      .pick { position:absolute; right:6%; top:10%; padding:.4em .7em; border-radius:6px; background:#ffffff12; color:#d4dfeb; font:800 clamp(7px,.53vw,10px) Inter; }
+      .selected .pick { color:#021016; background:var(--cyan); } .right.selected .pick { background:var(--coral); color:white; }
+      .bet-panel { padding:4% 6%; display:flex; flex-direction:column; justify-content:space-between; text-align:center; }
+      #status { min-height:2.2em; color:#dbe7ef; font:700 clamp(9px,.72vw,14px)/1.25 Inter; }
+      #status strong { color:var(--gold); }
+      .payout-preview { min-height:1em; color:#f5d78c; font:800 clamp(7px,.5vw,10px)/1.2 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; }
+      .fight-card-progress, .live-read-progress { display:flex; align-items:center; justify-content:center; gap:8px; min-width:0; }
+      #card-progress-label, #live-read-label { overflow:hidden; color:#9bacbd; font:800 clamp(6px,.45vw,9px)/1.1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; text-overflow:ellipsis; }
+      .card-progress-track, .live-read-track { display:flex; flex:0 0 auto; gap:3px; }
+      .card-segment, .read-segment { display:block; width:12px; height:5px; border-radius:999px; background:#ffffff28; }
+      .live-read-progress { margin-top:-2px; gap:5px; }
+      .live-read-progress #live-read-label { color:#aebdca; }
+      .live-read-rank { max-width:40%; overflow:hidden; color:#ffe09a; font:800 clamp(6px,.4vw,7px)/1.1 Inter,sans-serif; letter-spacing:.025em; text-overflow:ellipsis; text-transform:uppercase; white-space:nowrap; }
+      .read-segment.next { background:var(--gold); box-shadow:0 0 6px #ffc85c66; }
+      .read-segment.called { background:#fff0bd; box-shadow:0 0 7px #ffc85caa; }
+      .read-segment.correct { background:var(--cyan); box-shadow:0 0 6px #27e4f266; }
+      .read-segment.missed { background:var(--coral); box-shadow:0 0 6px #ff675d66; }
+      .read-segment.even { background:var(--gold); box-shadow:0 0 6px #ffc85c66; }
+      .read-segment.skipped { background:#8295a9; }
+      .card-segment.next { background:var(--gold); box-shadow:0 0 6px #ffc85c66; }
+      .card-segment.correct { background:var(--cyan); box-shadow:0 0 6px #27e4f266; }
+      .card-segment.missed { background:var(--coral); box-shadow:0 0 6px #ff675d66; }
+      .wager-line { display:flex; justify-content:center; align-items:center; gap:2%; }
+      .step { width:9%; aspect-ratio:1; border:1px solid #ffffff28; border-radius:8px; background:#152333; color:white; cursor:pointer; font-weight:900; }
+      .quick-bet { width:16%; min-height:38px; padding:0 3px; border:1px solid #ffc85c55; border-radius:8px; background:#3b2b15; color:#ffe09a; cursor:pointer; font:900 clamp(7px,.52vw,10px) Inter; white-space:nowrap; }
+      .step:disabled, .quick-bet:disabled { opacity:.35; cursor:default; }
+      .wager { min-width:33%; }
+      .wager span { display:block; color:#8fa2b7; text-transform:uppercase; letter-spacing:.15em; font-size:clamp(6px,.48vw,10px); font-weight:800; }
+      #wager { color:white; font:900 clamp(22px,2.1vw,41px) 'Barlow Condensed'; }
+      .actions { display:grid; grid-template-columns:1fr 1.35fr; gap:3%; }
+      .action { border:0; border-radius:9px; padding:4.2% 2%; cursor:pointer; text-transform:uppercase; font:900 clamp(8px,.7vw,14px) 'Barlow Condensed'; letter-spacing:.06em; }
+      #generate { background:#213044; color:#dce9f2; border:1px solid #ffffff20; }
+      #fight { background:linear-gradient(135deg,#ffda75,#ffae36); color:#261703; box-shadow:0 6px 20px #ffae3645; }
+      #fight:disabled, #generate:disabled { opacity:.38; cursor:default; box-shadow:none; }
+      .comeback { color:#ffdd8b!important; }
+      .flash { position:absolute; inset:0; pointer-events:none; opacity:0; background:white; }
+      #how-to-modal { width:min(620px,calc(100% - 28px)); max-height:min(88dvh,780px); overflow:auto; padding:clamp(22px,4vw,38px); color:#f7f9fc; background:linear-gradient(150deg,#142438 0%,#08111d 72%); border:1px solid #ffc85c88; border-radius:22px; box-shadow:0 24px 90px #000c,inset 0 1px #ffffff20; }
+      #how-to-modal::backdrop, #pause-modal::backdrop, #fight-night-modal::backdrop { background:#02060bd9; backdrop-filter:blur(7px); }
+      #pause-modal { width:min(440px,calc(100% - 28px)); padding:clamp(24px,5vw,40px); text-align:center; color:#f7f9fc; background:linear-gradient(150deg,#172940 0%,#08111d 72%); border:1px solid #27e4f277; border-radius:22px; box-shadow:0 24px 90px #000c,inset 0 1px #ffffff20; }
+      #fight-night-modal { width:min(540px,calc(100% - 28px)); max-height:min(88dvh,740px); overflow:auto; padding:clamp(24px,5vw,40px); text-align:center; color:#f7f9fc; background:linear-gradient(150deg,#182a40 0%,#08111d 72%); border:1px solid #ffc85c99; border-radius:22px; box-shadow:0 24px 90px #000c,inset 0 1px #ffffff20; }
+      #fight-night-modal h2 { margin:0; font:900 clamp(38px,8vw,58px)/.95 'Barlow Condensed',sans-serif; letter-spacing:.03em; text-transform:uppercase; }
+      .night-copy { margin:12px 0 20px; color:#b7c5d4; font-size:13px; line-height:1.55; }
+      .night-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 18px; text-align:left; }
+      .night-stat { min-width:0; padding:12px; background:#ffffff09; border:1px solid #ffffff17; border-radius:12px; }
+      .night-stat span { display:block; margin-bottom:5px; color:#91a5ba; font:800 9px Inter,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+      .night-stat strong { display:block; overflow:hidden; color:#fff0c6; font:900 clamp(20px,5vw,28px)/1 'Barlow Condensed',sans-serif; text-overflow:ellipsis; white-space:nowrap; }
+      .night-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+      .night-actions button { min-height:46px; border-radius:10px; cursor:pointer; font:900 14px 'Barlow Condensed',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+      #night-restart { border:0; color:#261703; background:linear-gradient(135deg,#ffda75,#ffae36); box-shadow:0 6px 22px #ffae3640; }
+      #night-review { border:1px solid #ffffff2b; color:#e1eaf3; background:#ffffff0c; }
+      .night-actions button:focus-visible { outline:3px solid white; outline-offset:4px; }
+      #pause-modal h2 { margin:0; font:900 clamp(34px,7vw,50px)/.95 'Barlow Condensed',sans-serif; text-transform:uppercase; }
+      .pause-copy { margin:12px 0 18px; color:#b7c5d4; font-size:13px; line-height:1.5; }
+      #pause-detail { display:inline-block; margin:0 0 20px; padding:8px 12px; color:#b7f8ff; background:#27e4f212; border:1px solid #27e4f244; border-radius:999px; font:800 10px Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+      #pause-resume { width:100%; min-height:48px; border:0; border-radius:10px; color:#06141a; background:linear-gradient(135deg,#71f4fb,#27c9d8); box-shadow:0 6px 22px #27e4f244; cursor:pointer; font:900 16px 'Barlow Condensed',sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+      #pause-resume:focus-visible { outline:3px solid white; outline-offset:4px; }
+      .guide-kicker { margin:0 0 .35em; color:var(--gold); font:800 11px Inter,sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+      #how-to-title { margin:0; font:900 clamp(34px,7vw,54px)/.95 'Barlow Condensed',sans-serif; letter-spacing:.03em; text-transform:uppercase; }
+      .guide-intro { margin:.7em 0 1.15em; color:#b7c5d4; font-size:14px; line-height:1.5; }
+      .guide-steps { display:grid; gap:9px; margin:0; padding:0; list-style:none; counter-reset:guide; }
+      .guide-steps li { display:grid; grid-template-columns:36px 1fr; gap:12px; align-items:start; padding:12px; background:#ffffff09; border:1px solid #ffffff17; border-radius:12px; counter-increment:guide; }
+      .guide-steps li::before { content:counter(guide); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; color:#201705; background:var(--gold); font:900 17px 'Barlow Condensed',sans-serif; }
+      .guide-steps strong { display:block; margin-bottom:3px; color:#fff0c6; font:800 14px Inter,sans-serif; }
+      .guide-steps span { display:block; color:#b7c5d4; font-size:12px; line-height:1.45; }
+      .guide-extra { margin:12px 0 0; padding:12px; color:#d2dce6; background:#27e4f20c; border-left:3px solid var(--cyan); border-radius:5px 10px 10px 5px; font-size:12px; line-height:1.5; }
+      .guide-controls { margin:12px 0 18px; color:#95a8bb; font-size:11px; line-height:1.6; text-align:center; }
+      .guide-controls strong { color:#e7edf4; }
+      #how-to-close { width:100%; min-height:48px; border:0; border-radius:10px; color:#261703; background:linear-gradient(135deg,#ffda75,#ffae36); box-shadow:0 6px 22px #ffae3640; cursor:pointer; font:900 16px 'Barlow Condensed',sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+      #how-to-close:focus-visible { outline:3px solid white; outline-offset:4px; }
+      @media (max-aspect-ratio: 4/3) { .control-deck { left:2%; right:2%; } .top-right { gap:.4vw; } }
+      @media (max-width: 900px) and (orientation: landscape) {
+        .game-shell { width:min(100vw,177.78vh); width:min(100vw,177.78dvh); height:min(100vh,56.25vw); height:min(100dvh,56.25vw); }
+        .topbar { height:16%; padding: max(10px, env(safe-area-inset-top)) 2.5vw 1%; }
+        .control-deck { left:2%; right:2%; bottom:max(2%, env(safe-area-inset-bottom)); height:32%; gap:1%; }
+        .fighter-card { padding:4% 5%; }
+        .bet-panel { padding:2.5% 4%; }
+        .recent-history { top:3%; max-width:43vw; gap:5px; padding:3px 6px; }
+        .history-label { font-size:6px; }
+        .history-list { gap:3px; }
+        .history-chip { gap:3px; padding:3px 5px; font-size:7px; }
+        .history-chip::before { width:4px; height:4px; flex-basis:4px; }
+      }
+      @media (orientation: portrait) {
+        .game-shell { width:100vw; height:100vh; height:100dvh; box-shadow:none; }
+        canvas { object-fit:cover; object-position:center; }
+        .topbar { height:12%; padding: max(10px, env(safe-area-inset-top)) 4% 1%; }
+        .brand { font-size:clamp(18px,6vw,32px); }
+        .brand small { letter-spacing:.14em; font-size:clamp(7px,1.8vw,10px); }
+        .top-right { gap:1.5vw; }
+        .bank, .pick-record { border-radius:9px; padding:1.5% 2%; }
+        .bank-label { letter-spacing:.08em; }
+        #bankroll { font-size:clamp(19px,6vw,31px); }
+        .pick-record strong { font-size:clamp(17px,5vw,27px); }
+        .pick-record small { max-width:18vw; overflow:hidden; text-overflow:ellipsis; }
+        .versus { top:12%; width:92%; }
+        #match-title { font-size:clamp(22px,7vw,36px); }
+        .recent-history { top:20.5%; max-width:94%; gap:5px; padding:3px 6px; }
+        .history-label { font-size:7px; }
+        .history-list { gap:3px; }
+        .history-chip { gap:3px; padding:3px 5px; font-size:clamp(6px,1.8vw,8px); }
+        .health { top:25%; width:41%; }
+        .health.left { left:5%; } .health.right { right:5%; }
+        .control-deck { left:3%; right:3%; bottom:max(2%, env(safe-area-inset-bottom)); height:43%; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1.08fr; gap:2%; }
+        .fighter-card.left { grid-column:1; grid-row:1; }
+        .fighter-card.right { grid-column:2; grid-row:1; }
+        .bet-panel { grid-column:1 / -1; grid-row:2; padding:3.5% 5%; }
+        .fighter-card { padding:7% 8%; border-radius:12px; }
+        .fighter-card h2 { font-size:clamp(16px,5vw,28px); }
+        .record { font-size:clamp(7px,1.9vw,11px); }
+        .stats { font-size:clamp(6px,1.7vw,9px); }
+        .pick { right:7%; top:8%; }
+        .actions { gap:2%; }
+        .action { min-height:42px; padding:3% 2%; }
+        .step { min-width:42px; min-height:42px; }
+        .quick-bet { width:42px; min-width:42px; min-height:42px; flex:0 0 42px; padding:0; font-size:10px; }
+        .wager { min-width:0; flex:1; }
+      }
+      @media (max-width:360px) and (orientation: portrait) {
+        .topbar { padding-left:3%; padding-right:3%; }
+        .pick-record small { display:none; }
+        .health { top:25%; }
+        .recent-history { top:21.5%; }
+        .control-deck { height:45%; }
+        .fighter-card { padding-left:6%; padding-right:6%; }
+        .record, .stats { letter-spacing:0; }
+      }
+      @media (max-height:700px) and (orientation: portrait) {
+        .control-deck { height:47%; }
+        .bet-panel { padding-top:2%; padding-bottom:2%; }
+        #status { min-height:1.8em; font-size:8px; }
+        .action { min-height:36px; }
+        .step, .quick-bet { min-height:34px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+      }
+      /* Keep the Start button reachable when the How to Play dialog scrolls on short screens */
+      #how-to-modal #how-to-close { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -14px 18px -6px #08111d; }
+    </style>
+  
+</head>
+  <body>
+    <div id="game-container">
+      <main class="game-shell" aria-label="Ring Guess championship game">
+        <canvas id="game" width="1920" height="1080" aria-hidden="true"></canvas>
+        <header class="topbar">
+          <div class="brand"><small>Fight night · watch party</small>Ring Guess</div>
+          <div class="top-right">
+            <div class="pick-record"><div><div class="bank-label">Your guesses</div><strong id="guess-record">0–0</strong></div><small id="guess-streak" title="Each consecutive correct pick increases your profit multiplier by 0.5x, up to 3x. A miss resets the streak.">No streak · 1x next profit</small></div>
+            <div class="bank"><div><div class="bank-label">Your bankroll</div><div id="bankroll">$10</div></div><button type="button" id="pause" aria-label="Pause bout" aria-pressed="false" disabled>Ⅱ</button><button type="button" id="mute" aria-label="Mute audio" aria-pressed="false">♪</button></div>
+          </div>
+        </header>
+        <section class="recent-history" aria-label="Recent fight winners">
+          <span class="history-label">LAST 5</span>
+          <div class="history-list" id="recent-winners" aria-live="polite"><span class="history-empty">NO BOUTS YET</span></div>
+        </section>
+        <section class="versus"><span class="round-label" id="round">Championship Bout 01</span><h1 id="match-title" aria-live="polite">Tonight's championship bout</h1></section>
+        <div class="health left"><div class="fighter-name" id="left-name">—</div><div class="bar" id="left-health" role="progressbar" aria-label="Cyan corner health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 percent health"><i id="left-hp" aria-hidden="true"></i></div></div>
+        <div class="health right"><div class="fighter-name" id="right-name">—</div><div class="bar" id="right-health" role="progressbar" aria-label="Coral corner health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 percent health"><i id="right-hp" aria-hidden="true"></i></div></div>
+        <section class="control-deck">
+          <button type="button" class="card fighter-card left" id="pick-left" aria-label="Pick the cyan corner" aria-pressed="false"><span class="pick">CORNER</span><span class="corner">Cyan corner</span><h2 id="left-card-name">Waiting...</h2><span class="record" id="left-record">Generate to reveal contender</span><span class="stats" id="left-stats">Stats concealed until the bell</span></button>
+          <div class="card bet-panel">
+            <div id="status" role="status" aria-live="polite" aria-atomic="true">Pick a corner, set your wager, then press <strong>Bet &amp; Watch</strong>.</div>
+            <div class="payout-preview" id="payout-preview" aria-label="Wager return and live read score">Win profit +$1 · Total return $2</div>
+            <div class="fight-card-progress" aria-label="Fight Night prediction card progress">
+              <span id="card-progress-label" aria-live="polite">Fight Night 01 · 0/5 · Need 3 to win</span>
+              <span class="card-progress-track" id="card-progress-track" aria-hidden="true"><i class="card-segment"></i><i class="card-segment"></i><i class="card-segment"></i><i class="card-segment"></i><i class="card-segment"></i></span>
+            </div>
+            <div class="live-read-progress" id="live-read-progress" aria-label="Ringside read tracker">
+              <span id="live-read-label" aria-live="polite">Ringside reads · 3 rounds</span>
+              <span id="live-read-rank" class="live-read-rank" aria-hidden="true" title="Persistent ringside read career">ROOKIE · 0/0</span>
+              <span class="live-read-track" id="live-read-track" aria-hidden="true"><i class="read-segment"></i><i class="read-segment"></i><i class="read-segment"></i></span>
+            </div>
+            <div class="wager-line"><button type="button" class="step" id="minus" aria-label="Lower wager">−</button><button type="button" class="quick-bet" id="half-bet" aria-label="Set wager to half your bankroll" title="Half bankroll">½</button><div class="wager"><span>Wager</span><b id="wager">$1</b></div><button type="button" class="step" id="plus" aria-label="Raise wager">+</button><button type="button" class="quick-bet" id="max-bet" aria-label="Bet your full bankroll" title="All in">MAX</button></div>
+            <div class="actions"><button type="button" class="action" id="generate">Generate title fight</button><button type="button" class="action" id="fight" disabled>Pick a fighter</button></div>
+          </div>
+          <button type="button" class="card fighter-card right" id="pick-right" aria-label="Pick the coral corner" aria-pressed="false"><span class="pick">CORNER</span><span class="corner">Coral corner</span><h2 id="right-card-name">Waiting...</h2><span class="record" id="right-record">Generate to reveal contender</span><span class="stats" id="right-stats">Stats concealed until the bell</span></button>
+        </section>
+        <div class="flash" id="flash"></div>
+        <dialog id="pause-modal" aria-labelledby="pause-title" aria-describedby="pause-copy">
+          <p class="guide-kicker">Corner break</p>
+          <h2 id="pause-title">Fight paused</h2>
+          <p class="pause-copy" id="pause-copy">The action is frozen. Your pick and wager are locked safely in your corner.</p>
+          <p id="pause-detail">Round 1 · Wager locked</p>
+          <button type="button" id="pause-resume" autofocus>Resume the bout</button>
+        </dialog>
+        <dialog id="fight-night-modal" aria-labelledby="night-title" aria-describedby="night-copy">
+          <p class="guide-kicker" id="night-kicker">Fight Night complete</p>
+          <h2 id="night-title">Card won</h2>
+          <p class="night-copy" id="night-copy">Five bouts complete.</p>
+          <div class="night-stats" aria-label="Fight Night results">
+            <div class="night-stat"><span>Winner calls</span><strong id="night-score">0 / 5</strong></div>
+            <div class="night-stat"><span>Career record</span><strong id="night-career">0–0</strong></div>
+            <div class="night-stat"><span>Bankroll</span><strong id="night-bankroll">$10</strong></div>
+            <div class="night-stat"><span>Live reads · last bout</span><strong id="night-reads">0 / 0</strong></div>
+          </div>
+          <div class="night-actions">
+            <button type="button" id="night-restart" autofocus>Start next Fight Night</button>
+            <button type="button" id="night-review">Review champion</button>
+          </div>
+        </dialog>
+        <dialog id="how-to-modal" aria-labelledby="how-to-title" aria-describedby="guide-intro guide-extra">
+          <p class="guide-kicker">A quick ringside guide</p>
+          <h2 id="how-to-title">How to play</h2>
+          <p class="guide-intro" id="guide-intro">Pick a corner, set a virtual wager, then watch the hidden ratings decide the title bout.</p>
+          <ol class="guide-steps">
+            <li><div><strong>Pick your challenger</strong><span>Tap or click a corner, or press 1 / 2. Fighter ratings stay hidden until the bout ends.</span></div></li>
+            <li><div><strong>Set your wager</strong><span>Use − / +, Half, or MAX. Keyboard: ← / → adjust, H half, A max.</span></div></li>
+            <li><div><strong>Lock it in and watch</strong><span>Press Bet &amp; Watch or Space. The higher hidden rating wins; stats are revealed after the fight.</span></div></li>
+            <li><div><strong>Make ringside reads</strong><span>During each of the first three rounds, tap a corner card or press 1 / 2 to call who is carrying momentum. Your reads are scored after each round but never change the winner.</span></div></li>
+          </ol>
+          <p class="guide-extra" id="guide-extra"><strong>Fight Night card:</strong> call at least 3 winners across 5 completed bouts to win the card. Correct-pick streaks also grow your profit multiplier up to 3×; if you run out of bankroll, two correct free picks restore $10. <strong>Ringside career:</strong> accurate live reads unlock persistent ranks and build a best-read streak. Ranks are cosmetic and never affect winners or wagers.</p>
+          <p class="guide-controls">Press <strong>M</strong> to mute or unmute · <strong>P</strong> to pause or resume a bout. All wagers are virtual.</p>
+          <button type="button" id="how-to-close" autofocus>Start Fight Night</button>
+        </dialog>
+      </main>
+    </div>
+    <script type="module" src="main.js"></script>
+  
+    <div id="sj-credit" aria-hidden="false">Made by Slick Jacket with AI.</div>
+    <style>
+      #sj-credit { position: fixed; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2147483000; pointer-events: none; font: 500 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.8); text-shadow: 0 1px 2px rgba(0,0,0,.6); white-space: nowrap; }
+    </style>
+</body>
+</html>

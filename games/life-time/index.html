@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life Time</title>
+    <meta name="description" content="An open-ended neighborhood life sim about work, routines, small choices, and the people who recognize you." />
+    <meta name="theme-color" content="#292826" />
+    <meta property="og:title" content="Life Time" />
+    <meta property="og:description" content="An open-ended neighborhood life sim about small choices and ordinary days." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <!--
+      Game defaults disable accidental selection, context menus, tap highlights,
+      and native dragging during gameplay while preserving text editing. Most games
+      need no customization.
+    -->
+    <link rel="stylesheet" href="./defaults/game-defaults.css" />
+    <script src="./defaults/game-defaults.js" defer></script>
+    <script type="importmap">
+      {
+        "imports": {}
+      }
+    </script>
+    <style>
+      html, body, #game-container { width: 100%; height: 100%; min-height: 100%; margin: 0; padding: 0; background: #050505; overflow: hidden; }
+      body { width: 100vw; height: 100vh; height: 100dvh; touch-action: none; font-family: system-ui, sans-serif; }
+      #game-container { position: fixed; inset: 0; }
+      #game-container::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        opacity: 0.52;
+        background:
+          repeating-linear-gradient(0deg, rgba(10, 11, 12, 0.10) 0 1px, transparent 1px 4px),
+          radial-gradient(ellipse at center, transparent 50%, rgba(7, 8, 9, 0.38) 100%);
+      }
+      canvas { display: block; max-width: 100vw; max-height: 100vh; max-height: 100dvh; touch-action: none; }
+      canvas:focus-visible { outline: 2px solid #aaa69a; outline-offset: -3px; }
+    </style>
+  
+</head>
+  <body>
+    <div id="game-container"></div>
+    <script type="module" src="main.js"></script>
+  
+    <div id="sj-credit" aria-hidden="false">Made by Slick Jacket with AI.</div>
+    <style>
+      #sj-credit { position: fixed; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2147483000; pointer-events: none; font: 500 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.8); text-shadow: 0 1px 2px rgba(0,0,0,.6); white-space: nowrap; }
+    </style>
+    <style>
+      /* Touch controls for phones/tablets (no keyboard): shown only on coarse-pointer devices */
+      #sj-touch { display: none; }
+      @media (pointer: coarse) {
+        #sj-touch { display: block; position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+        #sj-touch button { position: absolute; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; border: 1px solid rgba(208,203,192,.55); border-radius: 14px; background: rgba(41,40,38,.82); color: #e6e1d6; font: 700 22px/1 'Nunito', system-ui, sans-serif; padding: 0; user-select: none; }
+        #sj-touch button.held { background: rgba(120,114,104,.9); }
+        #sj-touch .dpad { width: 58px; height: 58px; }
+        #sj-touch .act { height: 50px; padding: 0 16px; font-size: 15px; border-radius: 25px; letter-spacing: .06em; }
+        /* portrait: controls sit in the black bars below/above the letterboxed game */
+        #sj-touch .up { left: 76px; bottom: 146px; } #sj-touch .down { left: 76px; bottom: 22px; }
+        #sj-touch .left { left: 14px; bottom: 84px; } #sj-touch .right { left: 138px; bottom: 84px; }
+        #sj-touch .act.go { right: 16px; bottom: 112px; } #sj-touch .act.pause { right: 16px; bottom: 50px; }
+      }
+      @media (pointer: coarse) and (orientation: landscape) {
+        #sj-touch .up { left: 70px; bottom: 126px; } #sj-touch .down { left: 70px; bottom: 10px; }
+        #sj-touch .left { left: 8px; bottom: 68px; } #sj-touch .right { left: 132px; bottom: 68px; }
+        #sj-touch .dpad { width: 54px; height: 54px; }
+        #sj-touch .act.go { right: 14px; bottom: 76px; } #sj-touch .act.pause { right: 14px; bottom: 16px; }
+      }
+    </style>
+    <div id="sj-touch" aria-hidden="true">
+      <button type="button" class="dpad up" data-code="ArrowUp" tabindex="-1">&#9650;</button>
+      <button type="button" class="dpad down" data-code="ArrowDown" tabindex="-1">&#9660;</button>
+      <button type="button" class="dpad left" data-code="ArrowLeft" tabindex="-1">&#9664;</button>
+      <button type="button" class="dpad right" data-code="ArrowRight" tabindex="-1">&#9654;</button>
+      <button type="button" class="act go" data-code="KeyE" tabindex="-1">ACT / OK</button>
+      <button type="button" class="act pause" data-code="Escape" tabindex="-1">PAUSE</button>
+    </div>
+    <script>
+      (() => {
+        const pad = document.getElementById('sj-touch');
+        if (!pad) return;
+        const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+        const fire = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, key: code === 'Escape' ? 'Escape' : '', bubbles: true, cancelable: true }));
+        pad.querySelectorAll('button[data-code]').forEach(btn => {
+          const code = btn.dataset.code;
+          let active = false;
+          const press = ev => { ev.preventDefault(); if (active) return; active = true; btn.classList.add('held'); fire('keydown', code); };
+          const release = ev => { if (ev) ev.preventDefault(); if (!active) return; active = false; btn.classList.remove('held'); fire('keyup', code); };
+          btn.addEventListener('pointerdown', press);
+          btn.addEventListener('pointerup', release);
+          btn.addEventListener('pointercancel', release);
+          btn.addEventListener('pointerleave', release);
+          btn.addEventListener('contextmenu', ev => ev.preventDefault());
+        });
+        const sync = () => {
+          const on = coarse || (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) <= 820);
+          pad.style.display = on ? 'block' : 'none';
+          if (on && !coarse) pad.querySelectorAll('button').forEach(b => { b.style.position = 'absolute'; b.style.pointerEvents = 'auto'; });
+        };
+        sync();
+      })();
+    </script>
+</body>
+</html>

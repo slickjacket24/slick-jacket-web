@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#06100c" />
+    <meta name="application-name" content="CRT Carnage" />
+    <meta name="description" content="Lead four unlikely heroes through haunted puzzle dungeons, dodge the Antagonist’s beams, collect relics, unlock talents, and conquer the afterlife league in CRT Carnage." />
+    <meta property="og:title" content="CRT Carnage" />
+    <meta property="og:description" content="A haunted tactical puzzle RPG. Collect the relics, outsmart the Antagonist, and get the whole party out." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>CRT Carnage — Haunted Puzzle RPG</title>
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <!--
+      Game defaults disable accidental selection, context menus, tap highlights,
+      and native dragging during gameplay while preserving text editing. Most games
+      need no customization.
+    -->
+    <link rel="stylesheet" href="./game-defaults.css" />
+    <script src="./game-defaults.js" defer></script>
+    <style>
+      html, body, #game-container { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+      html, body { background: #020805; }
+      body {
+        touch-action: none;
+        font-family: Inter, system-ui, sans-serif;
+        background: radial-gradient(ellipse at 50% 48%, rgba(27, 86, 49, .22), transparent 58%), #020805;
+      }
+      canvas { display: block; }
+      #game-container { display: flex; align-items: center; justify-content: center; }
+      #crt {
+        position: relative;
+        border: 2px solid rgba(155, 190, 145, .45);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 0 0 4px #111912, 0 0 0 8px #3b453d, 0 0 0 11px #111510,
+          0 0 84px rgba(86, 255, 113, .16), 0 26px 72px rgba(0, 0, 0, .9);
+      }
+      #crt::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 4px),
+          radial-gradient(ellipse at center, transparent 56%, rgba(0,0,0,.56));
+      }
+      canvas { filter: contrast(1.08) saturate(1.12); }
+      @media (max-width: 600px) {
+        #crt { border-radius: 10px; box-shadow: 0 0 0 2px #111912, 0 0 0 5px #3b453d, 0 0 0 7px #111510, 0 0 28px rgba(86,255,113,.14); }
+      }
+    </style>
+  
+</head>
+  <body>
+    <div id="game-container"></div>
+    <script type="module" src="main.js"></script>
+  
+    <div id="sj-credit" aria-hidden="false">Made by Slick Jacket with AI.</div>
+    <style>
+      #sj-credit { position: fixed; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2147483000; pointer-events: none; font: 500 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.8); text-shadow: 0 1px 2px rgba(0,0,0,.6); white-space: nowrap; }
+    </style>
+</body>
+</html>

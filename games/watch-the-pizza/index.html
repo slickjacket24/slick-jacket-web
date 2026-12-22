@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050705" />
+    <meta name="description" content="A late-night CCTV horror-comedy. Switch security feeds, log impossible anomalies, and survive the sentient subject's final transmission." />
+    <meta property="og:title" content="WATCH THE PIZZA // CCTV ARCHIVE" />
+    <meta property="og:description" content="Take the night shift, recover impossible recordings, and survive the sentient subject's final transmission." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/pizza-scare.webp" />
+    <meta property="og:image:alt" content="A sentient pizza slice lunging out of a grainy security camera feed" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>WATCH THE PIZZA // CCTV ARCHIVE</title>
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <link rel="stylesheet" href="./game-defaults.css" />
+    <script src="./game-defaults.js" defer></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/": "./vendor/three/"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #d8d9c5;
+        --muted: #8d9683;
+        --green: #8fa98b;
+        --red: #dc4e3e;
+        --panel: rgba(7, 11, 9, .88);
+        --line: rgba(160, 178, 143, .32);
+      }
+      * { box-sizing: border-box; }
+      html, body, #game-container { width: 100%; height: 100%; margin: 0; padding: 0; background: #030403; overflow: hidden; }
+      body { touch-action: pan-y; color: var(--ink); font-family: 'Share Tech Mono', 'Courier New', monospace; }
+      #game-container { position: fixed; inset: 0; }
+      #game-container canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; filter: brightness(1.09) sepia(.24) hue-rotate(34deg) saturate(.72) contrast(1.1); }
+      button:focus-visible { outline: 2px solid #e2c98b; outline-offset: 3px; z-index: 1; }
+      button:active:not(:disabled) { transform: translateY(1px); }
+      #ui { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+      #noise { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .085; mix-blend-mode: screen; }
+      #scanlines { position: absolute; inset: 0; opacity: .42; background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.23) 3px 4px); }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 36%, rgba(0,0,0,.22) 70%, rgba(0,0,0,.76) 120%); }
+      #glass { position: absolute; inset: 13px; border: 1px solid rgba(193, 207, 168, .17); box-shadow: inset 0 0 50px rgba(0,0,0,.35); }
+      .corner { position: absolute; width: 22px; height: 22px; border-color: rgba(188, 204, 164, .78); border-style: solid; opacity: .7; }
+      .corner.tl { top: 13px; left: 13px; border-width: 2px 0 0 2px; }
+      .corner.tr { top: 13px; right: 13px; border-width: 2px 2px 0 0; }
+      .corner.bl { bottom: 13px; left: 13px; border-width: 0 0 2px 2px; }
+      .corner.br { bottom: 13px; right: 13px; border-width: 0 2px 2px 0; }
+      .hud { position: absolute; z-index: 2; text-shadow: 0 2px 4px #000, 0 0 10px #000; }
+      #header { top: 28px; left: 32px; right: 32px; display: flex; align-items: flex-start; justify-content: space-between; }
+      .feed-block { display: flex; flex-direction: column; gap: 3px; }
+      .feed-main { display: flex; align-items: center; gap: 10px; font: 700 20px 'Rajdhani', sans-serif; letter-spacing: 2px; color: #e2e4d2; }
+      #camlbl { color: #d4d9c0; }
+      .feed-sub { color: #8d9888; font-size: 12px; letter-spacing: 1.4px; }
+      .rec { display: inline-flex; align-items: center; gap: 7px; color: #f06554; font-size: 13px; letter-spacing: 1.5px; }
+      .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ed5141; box-shadow: 0 0 10px #db382c; animation: record 1.35s steps(2, start) infinite; }
+      .right-hud { text-align: right; }
+      #clock { font: 600 18px 'Rajdhani', sans-serif; letter-spacing: 1.5px; color: #e3e0ca; }
+      #signal { margin-top: 4px; color: #8b9785; font-size: 11px; letter-spacing: 1px; }
+      #shift { margin-top: 5px; color: #9e876a; font-size: 10px; letter-spacing: 1.25px; }
+      #caption-wrap { position: absolute; z-index: 3; left: 50%; bottom: 133px; transform: translateX(-50%); width: min(620px, calc(100% - 40px)); padding: 11px 18px 10px; border-top: 1px solid rgba(172, 184, 148, .38); border-bottom: 1px solid rgba(172, 184, 148, .18); background: linear-gradient(90deg, transparent, rgba(4,8,6,.75) 14%, rgba(4,8,6,.75) 86%, transparent); text-align: center; opacity: 0; transition: opacity .25s ease; }
+      #caption-wrap.visible { opacity: 1; }
+      #caption-label { margin-bottom: 3px; color: #8e9b82; font-size: 10px; letter-spacing: 2.2px; }
+      #caption { color: #ece8d2; font: 600 19px 'Rajdhani', sans-serif; letter-spacing: 1.2px; text-shadow: 0 2px 8px #000; }
+      #console { position: absolute; z-index: 4; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: stretch; gap: 7px; padding: 8px; border: 1px solid rgba(152, 169, 134, .38); background: linear-gradient(180deg, rgba(12,17,13,.91), rgba(3,6,4,.95)); box-shadow: 0 10px 35px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.04); pointer-events: auto; }
+      .cam-button, #do-button, #mute-button { appearance: none; border: 1px solid rgba(130, 151, 122, .35); color: #b8c1ad; background: rgba(21, 29, 22, .76); cursor: pointer; font: 600 13px 'Rajdhani', sans-serif; letter-spacing: 1px; transition: color .15s, background .15s, border-color .15s, transform .15s; }
+      .cam-button { min-width: 94px; height: 45px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; }
+      .cam-button .cam-number { color: #768671; font: 13px 'Share Tech Mono', monospace; }
+      .cam-button .cam-name { font-size: 12px; }
+      .cam-button:hover, #mute-button:hover { border-color: #a8b896; color: #eff0de; background: rgba(53, 68, 49, .8); }
+      .cam-button:focus-visible, #do-button:focus-visible, #mute-button:focus-visible, #start-button:focus-visible { outline: 2px solid #e2c98b; outline-offset: 3px; }
+      .cam-button.on { border-color: #b8c697; color: #f0edd4; background: linear-gradient(180deg, rgba(79, 94, 62, .52), rgba(24, 33, 22, .88)); box-shadow: inset 0 -2px #a4b586; }
+      .cam-button.on .cam-number { color: #d5c78f; }
+      #do-button { position: relative; min-width: 190px; padding: 0 18px; border-color: rgba(203, 83, 66, .64); color: #f0d6c6; background: linear-gradient(180deg, rgba(91, 30, 25, .8), rgba(38, 13, 13, .96)); font: 700 16px 'Rajdhani', sans-serif; letter-spacing: 2px; text-shadow: 0 0 8px rgba(220, 74, 54, .35); }
+      #do-button:hover:not(:disabled) { border-color: #ef7662; background: linear-gradient(180deg, rgba(135, 43, 32, .9), rgba(58, 16, 15, .98)); color: #fff0df; transform: translateY(-1px); }
+      #do-button:disabled { opacity: .55; cursor: wait; }
+      #mute-button { min-width: 76px; padding: 0 10px; color: #8e9a86; }
+      #keyboard-hint { position: absolute; bottom: 88px; left: 0; width: 100%; color: rgba(192, 197, 175, .68); text-align: center; font-size: 11px; letter-spacing: 1.5px; text-shadow: 0 2px 4px #000; }
+      #keyboard-hint span { color: #d1c99e; }
+      #static-flash { position: absolute; z-index: 8; inset: 0; opacity: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(216,231,205,.36) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.3) 0 3px, transparent 3px 7px), rgba(150,164,142,.24); mix-blend-mode: screen; }
+      #static-flash.active { animation: interference .18s steps(2, end) both; }
+      #scare { position: absolute; z-index: 15; inset: 0; display: grid; place-items: center; background: #050404; opacity: 0; visibility: hidden; pointer-events: none; }
+      #scare.show { visibility: visible; animation: scare-hit .85s steps(2, end) both; }
+      #scare::before { content: ''; position: absolute; inset: -2%; background: center 48% / cover no-repeat url('assets/pizza-scare.webp'); filter: contrast(1.18) saturate(.82); }
+      #scare::after { content: 'SIGNAL LOST'; position: absolute; top: 7%; right: 5%; color: #f4c9b6; font-size: 12px; letter-spacing: 3px; text-shadow: 0 0 8px #e33; }
+      #title-screen { position: absolute; z-index: 20; inset: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, rgba(12,16,12,.82), rgba(0,0,0,.96) 74%), #020302; pointer-events: auto; transition: opacity .65s ease, visibility .65s; }
+      #title-screen.dismissed { opacity: 0; visibility: hidden; pointer-events: none; }
+      #end-screen { position: absolute; z-index: 21; inset: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 44%, rgba(23,15,12,.8), rgba(0,0,0,.97) 72%), #020302; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s ease, visibility .5s; }
+      #end-screen.show { opacity: 1; visibility: visible; pointer-events: auto; }
+      .end-card { position: relative; width: min(540px, 100%); padding: 40px 44px 34px; border: 1px solid rgba(170, 112, 78, .42); background: linear-gradient(145deg, rgba(25,20,17,.96), rgba(4,6,5,.98)); box-shadow: 0 18px 80px rgba(0,0,0,.75), inset 0 0 35px rgba(0,0,0,.45); text-align: center; }
+      .end-card h2 { margin: 12px 0 8px; color: #e6d7c1; font: 700 clamp(34px, 7vw, 54px)/.98 'Rajdhani', sans-serif; letter-spacing: 3px; }
+      .end-card h2 span { color: #b25342; }
+      .end-copy { max-width: 390px; margin: 0 auto; color: #b8b3a2; font-size: 14px; line-height: 1.8; }
+      .end-stamp { margin: 18px auto 0; color: #bd6754; font-size: 11px; letter-spacing: 2px; }
+      .end-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+      .end-actions button { min-height: 42px; padding: 0 16px; border: 1px solid rgba(163, 117, 88, .6); color: #e5dbc8; background: rgba(40, 26, 22, .8); cursor: pointer; font: 700 13px 'Rajdhani', sans-serif; letter-spacing: 1.5px; }
+      .end-actions button:hover { border-color: #dc8066; background: rgba(77, 37, 30, .9); }
+      .title-card { position: relative; width: min(590px, 100%); padding: 42px 48px 36px; border: 1px solid rgba(144, 161, 125, .34); background: linear-gradient(145deg, rgba(20,25,19,.89), rgba(4,7,5,.96)); box-shadow: 0 18px 80px rgba(0,0,0,.65), inset 0 0 35px rgba(0,0,0,.42); text-align: center; }
+      .title-card::before, .title-card::after { content: ''; position: absolute; width: 28px; height: 28px; border-color: rgba(180, 196, 147, .72); border-style: solid; }
+      .title-card::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+      .title-card::after { right: -1px; bottom: -1px; border-width: 0 1px 1px 0; }
+      .title-kicker { color: #9eaa8f; font-size: 12px; letter-spacing: 3px; }
+      .title-card h1 { margin: 13px 0 8px; color: #e7dfc8; font: 700 clamp(42px, 8vw, 68px)/.95 'Rajdhani', sans-serif; letter-spacing: 5px; text-shadow: 0 2px 0 #27231c, 0 0 25px rgba(175, 67, 49, .26); }
+      .title-card h1 span { color: #af4839; }
+      .title-rule { width: 84px; height: 1px; margin: 20px auto; background: #9d513e; box-shadow: 0 0 12px rgba(183,69,47,.5); }
+      .title-copy { max-width: 420px; margin: 0 auto; color: #b5b5a3; font-size: 14px; line-height: 1.8; letter-spacing: .35px; }
+      .title-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; padding-top: 12px; border-top: 1px solid rgba(142,157,124,.2); color: #788274; font-size: 10px; letter-spacing: 1.5px; }
+      #start-button { margin-top: 24px; padding: 13px 26px 12px; border: 1px solid #a24a3b; color: #eadcca; background: linear-gradient(180deg, rgba(91,36,29,.8), rgba(34,14,13,.95)); cursor: pointer; font: 700 16px 'Rajdhani', sans-serif; letter-spacing: 3px; box-shadow: 0 0 18px rgba(125,40,31,.15); }
+      #start-button:hover { border-color: #e0785d; background: #57231f; }
+      .start-note { margin-top: 12px; color: #788073; font-size: 10px; letter-spacing: 1px; }
+      @keyframes record { 50% { opacity: .25; } }
+      @keyframes interference { 0% { opacity: .85; transform: translateX(-2px); } 40% { opacity: .55; transform: translateX(2px); } 100% { opacity: 0; transform: translateX(0); } }
+      @keyframes scare-hit { 0% { opacity: 0; transform: scale(1.035); filter: brightness(2.4); } 18% { opacity: 1; transform: scale(1); filter: brightness(1.2); } 25% { opacity: .25; } 33% { opacity: 1; } 100% { opacity: 1; } }
+      @media (max-width: 720px) {
+        #header { left: 22px; right: 22px; top: 24px; }
+        #console { bottom: 14px; gap: 4px; padding: 6px; width: calc(100% - 20px); justify-content: center; }
+        .cam-button { min-width: 0; flex: 1; height: 42px; padding: 0 4px; gap: 4px; }
+        .cam-button .cam-name { font-size: 10px; }
+        #do-button { min-width: 132px; padding: 0 9px; font-size: 13px; letter-spacing: 1px; }
+        #mute-button { min-width: 54px; padding: 0 5px; font-size: 11px; }
+        #keyboard-hint { bottom: 72px; font-size: 9px; }
+        #caption-wrap { bottom: 108px; }
+        .title-card { padding: 34px 24px 28px; }
+      }
+      @media (max-width: 540px) {
+        #console { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(100% - 24px); gap: 5px; }
+        .cam-button { min-width: 0; max-width: none; width: 100%; height: 38px; }
+        .cam-button .cam-name { display: none; }
+        #do-button { grid-column: span 3; min-width: 0; min-height: 40px; padding: 0 6px; font-size: 13px; }
+        #mute-button { min-width: 0; min-height: 40px; padding: 0 3px; font-size: 10px; }
+        #keyboard-hint { bottom: 112px; font-size: 9px; }
+        #caption-wrap { bottom: 145px; }
+        #signal { max-width: 130px; font-size: 9px; }
+        #shift { font-size: 8px; letter-spacing: .8px; }
+        .title-meta { font-size: 8px; }
+        .title-kicker { font-size: 9px; letter-spacing: 1.7px; }
+        .end-card { padding: 30px 22px 26px; }
+        .end-copy { font-size: 12px; }
+        .end-stamp { font-size: 9px; letter-spacing: 1px; }
+        .end-actions button { flex: 1 1 150px; }
+      }
+      @media (max-height: 520px) {
+        #header { top: 17px; }
+        #keyboard-hint { display: none; }
+        #caption-wrap { bottom: 105px; }
+        #console { bottom: 10px; }
+        .title-card { padding-top: 22px; padding-bottom: 20px; }
+        .title-card h1 { margin-top: 8px; font-size: clamp(38px, 8vh, 54px); }
+        .title-rule { margin: 12px auto; }
+        .title-meta { margin-top: 14px; }
+        #start-button { margin-top: 14px; }
+        .title-copy { font-size: 11px; line-height: 1.5; }
+        .end-card { padding: 20px 28px 18px; }
+        .end-card h2 { margin: 7px 0 6px; }
+        .end-actions { margin-top: 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      }
+    </style>
+    <link rel="stylesheet" href="./publish-polish.css" /></head>
+  <body>
+    <div id="game-container"></div>
+    <div id="ui">
+      <canvas id="noise" width="192" height="108" aria-hidden="true"></canvas>
+      <div id="scanlines"></div><div id="vignette"></div><div id="glass"></div>
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <header id="header" class="hud">
+        <div class="feed-block">
+          <div class="feed-main"><span id="camlbl">CAM 01</span><span class="rec"><i class="rec-dot"></i> REC</span></div>
+          <div id="camname" class="feed-sub">ALLEY ENTRANCE / NORTH GATE</div>
+        </div>
+        <div class="feed-block right-hud">
+          <div id="clock">03:17:00 AM</div>
+          <div id="signal">CH 01 // SIGNAL 84%</div>
+          <div id="shift">NIGHT 01 · INC 00 / 07</div>
+          <div id="objective-hud" class="objective-hud"><span>DIRECTIVE</span><strong id="objective-text">CLEAR FRAMES 00 / 04</strong></div>
+          <div id="thread-hud" class="thread-hud" aria-label="Cross-record evidence thread progress"><span>THREADS LINKED</span><strong id="thread-text">0 / 3</strong></div>
+          <button id="pause-button" class="hud-button" aria-label="Pause night shift">Ⅱ <span>PAUSE</span></button>
+        </div>
+      </header>
+      <button id="case-button" class="hud-button case-button" aria-label="Open anomaly archive">FIELD LOG <span id="archive-progress">00 / 15</span></button>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div id="caption-wrap" role="status" aria-live="polite" aria-atomic="true"><div id="caption-label">MOTION DETECTED</div><div id="caption"></div></div>
+      <div id="keyboard-hint"><span>1—4</span> SWITCH FEED &nbsp;·&nbsp; <span>SPACE</span> INVITE / TAG FRAME &nbsp;·&nbsp; <span>J</span> FIELD LOG &nbsp;·&nbsp; <span>ESC</span> PAUSE &nbsp;·&nbsp; <span>M</span> MUTE</div>
+      <nav id="console" aria-label="Security camera controls">
+        <button class="cam-button on" data-c="0" aria-label="Camera 1, alley entrance" aria-pressed="true"><span class="cam-number">01</span><span class="cam-name">ENTRY</span></button>
+        <button class="cam-button" data-c="1" aria-label="Camera 2, dumpster" aria-pressed="false"><span class="cam-number">02</span><span class="cam-name">DUMPSTER</span></button>
+        <button class="cam-button" data-c="2" aria-label="Camera 3, overhead" aria-pressed="false"><span class="cam-number">03</span><span class="cam-name">OVERHEAD</span></button>
+        <button class="cam-button" data-c="3" aria-label="Camera 4, doorway" aria-pressed="false"><span class="cam-number">04</span><span class="cam-name">DOOR</span></button>
+        <button id="do-button" aria-label="Invite the subject to perform" aria-live="polite" aria-atomic="true">DO SOMETHING</button>
+        <button id="mute-button" aria-label="Mute audio" aria-pressed="false">AUDIO ON</button>
+      </nav>
+      <div id="static-flash"></div>
+      <div id="impact-flash" aria-hidden="true"></div>
+      <div id="float-pop" aria-hidden="true"></div>
+      <div id="scare" aria-hidden="true"></div>
+      <section id="pause-screen" class="modal-screen" aria-label="Night shift paused" aria-hidden="true" aria-modal="true" role="dialog" inert>
+        <div class="modal-card">
+          <div class="title-kicker">MISSING PERSONS UNIT // LIVE FEED</div>
+          <h2>SHIFT <span>PAUSED</span></h2>
+          <p class="modal-copy">The recording is held exactly where you left it.</p>
+          <div class="modal-actions">
+            <button id="resume-button" class="primary-action">RESUME SURVEILLANCE</button>
+            <button id="pause-archive-button">OPEN FIELD LOG</button>
+            <button id="pause-settings-button">SETTINGS</button>
+            <button id="restart-button" class="quiet-action">RESTART NIGHT SHIFT</button>
+          </div>
+          <div class="modal-foot">ESC / P TO RESUME</div>
+        </div>
+      </section>
+      <section id="archive-screen" class="modal-screen archive-screen" aria-label="Anomaly field log" aria-hidden="true" aria-modal="true" role="dialog" inert>
+        <div class="modal-card archive-card">
+          <div class="modal-heading">
+            <div><div class="title-kicker">EVIDENCE REGISTER // LOCAL ARCHIVE</div><h2>FIELD <span>LOG</span></h2></div>
+            <button id="archive-close-button" class="close-button" aria-label="Close field log">×</button>
+          </div>
+          <p class="modal-copy">Recovered recordings persist between shifts. Clean-angle frames connect optional threads and unlock notes across both linked reports; missed clues never block incident recovery.</p>
+          <div class="archive-summary"><span>RECOVERED RECORDINGS</span><strong id="archive-count">00 / 15</strong></div>
+          <div class="thread-board-heading">OPTIONAL CROSS-RECORD THREADS</div>
+          <section id="thread-board" class="thread-board" role="list" aria-label="Cross-record evidence threads"></section>
+          <div id="archive-grid" class="archive-grid" role="list" aria-label="Recovered anomalies"></div>
+          <div class="modal-actions archive-actions"><button id="archive-back-button" class="primary-action">RETURN TO FEED</button><button id="archive-export-button">EXPORT CASE FILE</button></div>
+        </div>
+      </section>
+      <section id="settings-screen" class="modal-screen settings-screen" aria-label="Game settings" aria-hidden="true" aria-modal="true" role="dialog" inert>
+        <div class="modal-card settings-card">
+          <div class="modal-heading">
+            <div><div class="title-kicker">MONITOR CONFIGURATION</div><h2>SETTINGS</h2></div>
+            <button id="settings-close-button" class="close-button" aria-label="Close settings">×</button>
+          </div>
+          <div class="setting-row"><label for="music-volume">MUSIC LEVEL <output id="music-value">34%</output></label><input id="music-volume" type="range" min="0" max="1" step="0.02" value="0.34" /></div>
+          <div class="setting-row"><label for="effects-volume">EFFECTS LEVEL <output id="effects-value">72%</output></label><input id="effects-volume" type="range" min="0" max="1" step="0.02" value="0.72" /></div>
+          <div class="setting-toggle"><span><strong>CRT INTERFERENCE</strong><small>Scanlines and monitor grain</small></span><button id="crt-toggle" class="toggle-button" aria-pressed="true">ON</button></div>
+          <div class="setting-toggle"><span><strong>REDUCED FLASHES</strong><small>Softens strobe and scare transitions</small></span><button id="flash-toggle" class="toggle-button" aria-pressed="false">OFF</button></div>
+          <div class="modal-actions"><button id="settings-done-button" class="primary-action">DONE</button></div>
+          <div class="modal-foot">SETTINGS ARE SAVED ON THIS DEVICE</div>
+        </div>
+      </section>
+      <section id="end-screen" aria-label="Night shift complete" aria-hidden="true" aria-modal="true" role="dialog" inert>
+        <div class="end-card">
+          <div id="end-kicker" class="title-kicker">MISSING PERSONS UNIT // SHIFT 01</div>
+          <h2 id="end-title">SHIFT REPORT</h2>
+          <p id="end-copy" class="end-copy">The feed ends at 03:17 AM. The subject does not appear in the exit footage.</p>
+          <div id="transmission-grade" class="transmission-grade" hidden></div>
+          <div id="objective-result" class="objective-result">DIRECTIVE PENDING</div>
+          <div id="thread-result" class="thread-result">NO CROSS-RECORD THREADS LINKED THIS SHIFT</div>
+          <div id="end-stats" class="end-stats"></div>
+          <div id="precision-result" class="precision-result">PERFECT FRAMES // 00 · CLEAN ANGLE + ON-BEAT TIMING</div>
+          <div id="end-stamp" class="end-stamp">SHIFT GRADE D</div>
+          <div class="end-actions">
+            <button id="next-shift-button" class="campaign-action">AUTHORIZE NEXT SHIFT</button>
+            <button id="replay-button">REPLAY THIS NIGHT</button>
+            <button id="continue-button">KEEP MONITORING</button>
+          </div>
+        </div>
+      </section>
+      <section id="seal-screen" aria-label="Archive sealing ceremony" aria-hidden="true" aria-modal="true" role="dialog" inert>
+        <div class="seal-card">
+          <div class="title-kicker">ARCHIVE CONTROL // ROOT ACCESS GRANTED</div>
+          <h2>THE RECORD IS <span>COMPLETE</span></h2>
+          <p id="seal-copy" class="seal-copy">All fifteen recordings are being reconciled.</p>
+          <div id="seal-grid" class="seal-grid" role="list" aria-label="Sealed recordings"></div>
+          <div id="seal-stamp" class="seal-stamp">CASE COMPLETE</div>
+          <div id="seal-grade" class="seal-grade"></div>
+          <button id="seal-continue" class="seal-continue">OPEN FINAL REPORT</button>
+        </div>
+      </section>
+      <section id="title-screen" aria-label="Title screen" aria-hidden="false" aria-modal="true" role="dialog">
+        <div class="title-card">
+          <div id="title-kicker" class="title-kicker">MISSING PERSONS UNIT // CASE 07</div>
+          <h1>WATCH THE<br><span>PIZZA</span></h1>
+          <div class="title-rule"></div>
+          <p class="title-copy">The subject chooses what happens. You choose the feed—and when to save the moment as evidence.</p>
+          <div class="title-meta"><span id="title-time">03:17 AM / BACK STREET</span><span id="title-feed-status">FEED STATUS: UNSTABLE</span></div>
+          <section class="chapter-brief" aria-label="Current shift briefing">
+            <div class="brief-top"><span>DISPATCH // NIGHT SHIFT</span><strong id="chapter-index">SHIFT 01 / 03</strong></div>
+            <h2 id="chapter-title">THE ARRIVAL</h2>
+            <p id="chapter-copy">An unregistered subject has appeared in the alley feed.</p>
+            <div class="chapter-objective"><span>OPTIONAL DIRECTIVE</span><strong id="chapter-objective">Capture 4 clear frames</strong></div>
+            <div id="thread-brief" class="thread-brief"><span>OPTIONAL EVIDENCE THREAD</span><strong id="thread-brief-title">THE AUDIENCE</strong><p id="thread-brief-copy">Connect two recordings with clear-angle frames.</p></div>
+            <div class="capture-protocol"><strong>ANGLE LOCK + ON-BEAT = PERFECT FRAME</strong><span>CLEAR OR ON-BEAT PARTIAL +1 · PERFECT +2 · INCIDENTS ALWAYS LOG</span></div>
+          </section>
+          <div class="title-progress"><span>FIELD LOG RECOVERED</span><strong id="title-archive-progress">00 / 15</strong></div>
+          <button id="start-button">BEGIN NIGHT 01</button>
+          <div class="title-secondary-actions">
+            <button id="title-archive-button" class="text-button">OPEN FIELD LOG</button>
+            <button id="title-settings-button" class="text-button">SETTINGS</button>
+          </div>
+          <div class="start-note">1–4 FEEDS &nbsp;·&nbsp; SPACE INVITE / CAPTURE &nbsp;·&nbsp; J FIELD LOG &nbsp;·&nbsp; ESC PAUSE &nbsp;·&nbsp; M MUTE</div>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="main.js"></script>
+    <div id="sj-credit" aria-hidden="false">Made by Slick Jacket with AI.</div>
+    <style>
+      #sj-credit { position: fixed; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2147483000; pointer-events: none; font: 500 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.85); text-shadow: 0 1px 2px rgba(0,0,0,.7); white-space: nowrap; }
+    </style>
+</body>
+</html>

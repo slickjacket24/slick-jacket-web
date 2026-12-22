@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Closing Costs</title>
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <!--
+      Game defaults disable accidental selection, context menus, tap highlights,
+      and native dragging during gameplay while preserving text editing. Most games
+      need no customization.
+    -->
+    <link rel="stylesheet" href="./defaults/game-defaults.css" />
+    <script src="./defaults/game-defaults.js" defer></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/": "./vendor/three/"
+        }
+      }
+    </script>
+    <style>
+      html, body, #game-container { width: 100%; height: 100%; margin: 0; padding: 0; background: #9fb0b8; overflow: hidden; }
+      html, body { overscroll-behavior: none; }
+      #game-container { position: fixed; inset: 0; }
+      body { touch-action: none; font-family: 'Libre Franklin', sans-serif; }
+      canvas { display: block; width: 100%; height: 100%; will-change: transform; }
+      h1, h2 { font-family: 'DM Serif Display', serif; margin: 0 0 8px; }
+      #impact-flash { position: fixed; inset: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity 100ms ease-out; }
+      #impact-flash.visible { opacity: 1; }
+      #hud { position: fixed; z-index: 5; top: 12px; left: 12px; box-sizing: border-box; background: #f4ecd8ee; color: #2b2620; padding: 10px 14px; border-radius: 6px; font-size: 14px; max-width: min(420px, calc(100vw - 24px)); line-height: 1.45; }
+      #action-prompt { position: fixed; z-index: 8; left: 50%; bottom: 20px; transform: translateX(-50%); display: none; padding: 10px 16px; border: 1px solid #d8c29b; border-radius: 999px; background: #252b25eF; color: #fff6df; font-size: 15px; font-weight: 600; letter-spacing: .02em; box-shadow: 0 3px 14px #0005; pointer-events: none; transition: opacity 120ms ease, transform 160ms ease; }
+      .floating-number { position: fixed; z-index: 12; top: 20%; left: 50%; transform: translate(-50%, 0); color: #fff2c8; text-shadow: 0 2px 8px #1a1a16; font-weight: 700; font-size: clamp(18px, 2vw, 28px); pointer-events: none; animation: float-up 1.1s cubic-bezier(.16,.72,.26,1) forwards; }
+      .floating-number.money { color: #dff0b4; }
+      @keyframes float-up { to { opacity: 0; transform: translate(-50%, -62px) scale(1.08); } }
+      #panel { position: fixed; z-index: 20; left: 50%; bottom: 24px; box-sizing: border-box; transform: translate(-50%, 12px); opacity: 0; width: min(680px, 92vw); max-height: 76vh; overflow-y: auto; background: #f4ecd8; color: #2b2620; padding: 18px 22px; border-radius: 8px; box-shadow: 0 6px 30px #0006; display: none; transition: opacity 160ms ease-out, transform 200ms cubic-bezier(.2,.75,.25,1); }
+      #panel.visible { transform: translate(-50%, 0); opacity: 1; }
+      #panel[data-variant="welcome"] { top: 50%; bottom: auto; width: min(620px, 90vw); padding: 28px 34px; border-top: 4px solid #b57d47; transform: translate(-50%, calc(-50% + 14px)); box-shadow: 0 18px 60px #17201dcc; }
+      #panel[data-variant="welcome"].visible { transform: translate(-50%, -50%); }
+      #panel[data-variant="welcome"]::before { content: 'PELL STREET  ·  A NEIGHBORHOOD STORY'; display: block; margin-bottom: 12px; color: #7b684b; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+      #panel[data-variant="welcome"] h2 { font-size: clamp(34px, 5vw, 48px); line-height: 1.05; }
+      #panel[data-variant="welcome"] p { margin: 16px 0 22px; color: #4f4a40; font-size: 14px; line-height: 1.65; }
+      #panel[data-variant="welcome"] button { padding: 13px 14px; font-size: 16px; }
+      #panel p { line-height: 1.45; white-space: pre-line; }
+      #panel button { display: block; width: 100%; margin-top: 8px; padding: 10px; font: 600 15px 'Libre Franklin'; background: #3d4a3f; color: #f4ecd8; border: 0; border-radius: 5px; cursor: pointer; text-align: left; transition: background 120ms ease, transform 140ms ease; }
+      #panel button:hover { background: #5b6b5c; transform: translateX(3px); }
+      #panel button:focus-visible { outline: 3px solid #b57d47; outline-offset: 2px; }
+      #notebook { position: fixed; z-index: 10; top: 12px; right: 12px; width: min(300px, 40vw); max-height: 45vh; overflow: auto; background: #fffbe9; color: #2b2620; padding: 12px; border-radius: 6px; font-size: 13px; display: none; white-space: pre-line; }
+      @media (max-width: 760px) {
+        #hud { top: 8px; left: 8px; font-size: 12px; padding: 8px 10px; }
+        #panel { bottom: 12px; width: calc(100vw - 20px); max-height: 82vh; padding: 14px; }
+        #panel[data-variant="welcome"] { top: 50%; bottom: auto; width: calc(100vw - 24px); max-height: 88vh; padding: 22px 20px; }
+        #panel[data-variant="welcome"] p { font-size: 13px; line-height: 1.55; }
+        #action-prompt { bottom: 12px; font-size: 13px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style></head>
+  <body>
+    <div id="game-container"></div>
+    <div id="impact-flash" aria-hidden="true"></div>
+    <div id="hud"></div>
+    <div id="action-prompt" aria-live="polite"></div>
+    <div id="notebook"></div>
+    <div id="panel"><h2 id="ptitle"></h2><p id="ptext"></p><div id="pbtns"></div></div>
+    <script type="module" src="main.js"></script>
+    <div id="sj-credit" aria-hidden="false">Made by Slick Jacket with AI.</div>
+    <style>
+      #sj-credit { position: fixed; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2147483000; pointer-events: none; font: 500 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.85); text-shadow: 0 1px 2px rgba(0,0,0,.7); white-space: nowrap; }
+    </style>
+</body>
+</html>

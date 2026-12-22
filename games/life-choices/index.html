@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#243936" />
+    <meta name="description" content="A short, heartfelt story about the choices that make a life." />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Life Choices — A Life in Your Hands</title>
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <link rel="stylesheet" href="./game-defaults.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./game-defaults.js" defer></script>
+    <script type="importmap">{"imports": {}}</script>
+  
+</head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Life Choices">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span class="brand-name">life <b>choices</b></span>
+        </div>
+        <p class="topbar-note">A little story about becoming</p>
+        <div class="topbar-actions">
+          <button id="pause" class="pause-toggle" type="button" aria-label="Pause your life story" aria-pressed="false" hidden>Pause</button>
+          <button id="mute" class="sound-toggle" type="button" aria-label="Turn sound off" aria-pressed="false" title="Toggle sound">
+            <span class="sound-icon" aria-hidden="true">♫</span>
+            <span class="sound-label">Sound on</span>
+          </button>
+        </div>
+      </header>
+      <main id="game-container" class="game-main" aria-live="polite" aria-atomic="false"></main>
+      <footer class="site-footer"><span>Every life is its own story.</span><span>Take a breath. Choose what feels true.</span></footer>
+    </div>
+    <script type="module" src="./main.js"></script>
+  
+    <div id="sj-credit" aria-hidden="false">Made by Slick Jacket with AI.</div>
+    <style>
+      #sj-credit { position: fixed; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2147483000; pointer-events: none; font: 500 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.8); text-shadow: 0 1px 2px rgba(0,0,0,.6); white-space: nowrap; }
+    </style>
+</body>
+</html>

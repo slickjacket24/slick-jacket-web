@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Citrus After Dark</title>
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <link rel="stylesheet" href="./defaults/game-defaults.css" />
+    <script src="./defaults/game-defaults.js" defer></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/": "./vendor/three/"
+        }
+      }
+    </script>
+    <style>
+      html, body, #game-container { width: 100%; height: 100%; margin: 0; padding: 0; background: #120818; overflow: hidden; }
+      body { touch-action: none; font-family: Rubik, sans-serif; color: #fff; }
+      canvas { display: block; }
+      #ui { position: fixed; inset: 0; pointer-events: none; }
+      .hud { position: absolute; top: 12px; left: 12px; min-width: 210px; font: 19px Bangers; letter-spacing: 1px; background: rgba(35,12,53,.94); border: 4px solid #050208; padding: 9px 12px; box-shadow: 5px 5px 0 #000; line-height: 1.2; }
+      .hud .hud-title { color: #ffc14b; font-size: 23px; }
+      .hud .hud-row { display: flex; justify-content: space-between; gap: 16px; }
+      .hud-tip { margin-top: 5px; color: #e4cde9; font: 10px Rubik, sans-serif; letter-spacing: .2px; }
+      .hud.critical { border-color: #ff385c; animation: danger-pulse .5s infinite alternate; }
+      @keyframes danger-pulse { from { box-shadow: 5px 5px 0 #000, 0 0 0 rgba(255,40,80,0); } to { box-shadow: 5px 5px 0 #000, 0 0 18px rgba(255,40,80,.8); } }
+      .meter-label { display: flex; justify-content: space-between; margin-top: 5px; font: 12px Rubik, sans-serif; font-weight: 700; letter-spacing: .7px; }
+      .meter { width: 100%; height: 11px; margin: 3px 0 5px; overflow: hidden; border: 2px solid #050208; background: #100b18; }
+      .meter i { display: block; height: 100%; transition: width .12s linear; }
+      #juice-fill { background: linear-gradient(90deg, #f06013, #ffd438); }
+      #health-fill { background: linear-gradient(90deg, #ae1c58, #ff5760); }
+      #msg { position: absolute; top: 18%; width: 100%; text-align: center; font: 54px Bangers; color: #ffb22c; text-shadow: 4px 4px 0 #000, 0 0 16px #e34323; }
+      #ui::before, #ui::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+      #ui::before { background: radial-gradient(ellipse at center, transparent 42%, rgba(7,2,14,.58) 100%); }
+      #ui::after { opacity: .12; background-image: radial-gradient(rgba(255,143,32,.7) .8px, transparent .9px); background-size: 7px 7px; mix-blend-mode: screen; }
+      .hud, #msg, #objective { z-index: 2; }
+      #objective { position: absolute; top: 12px; right: 14px; width: min(270px, 34vw); padding: 10px 13px; color: #fff5dc; background: rgba(22,8,35,.92); border: 3px solid #09040e; box-shadow: 4px 4px 0 #b424e6; font: 13px Rubik, sans-serif; line-height: 1.45; }
+      #objective strong { display: block; color: #ffc14b; font: 20px Bangers; letter-spacing: 1px; }
+      #objective .objective-progress { height: 8px; margin: 6px 0; border: 2px solid #08040c; background: #130d1a; }
+      #objective .objective-progress i { display: block; height: 100%; background: linear-gradient(90deg, #8fdc3d, #f5ff57); }
+      #objective .objective-tip { color: #ffbb69; font-size: 11px; }
+      #crosshair { position: fixed; z-index: 3; display: none; width: 28px; height: 28px; box-sizing: border-box; border: 2px solid #ffc127; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 8px #ff7a12, inset 0 0 5px #ff7a12; }
+      #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #fff6c7; }
+      #crosshair::before { width: 2px; height: 8px; top: 8px; left: 11px; }
+      #crosshair::after { height: 2px; width: 8px; left: 8px; top: 11px; }
+      .panel { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(20,5,30,.9); pointer-events: auto; text-align: center; padding: 20px; box-sizing: border-box; overflow: auto; }
+      .panel h1 { font: clamp(54px, 8vw, 96px) Bangers; color: #ff8a00; text-shadow: 6px 6px 0 #e0203a, 10px 10px 0 #000; margin: 0 0 8px; transform: rotate(-3deg); }
+      .panel p { max-width: 640px; font-size: 17px; line-height: 1.5; }
+      .title-screen { background: #12051b url('assets/image.png') center center / cover no-repeat; align-items: stretch; justify-content: flex-end; }
+      .title-screen h1 { display: none; }
+      .title-copy { width: min(440px, 43vw); margin: 0 3.5% 3.5% auto; padding: 14px 18px; box-sizing: border-box; background: rgba(12,5,25,.88); border: 4px solid #07030b; box-shadow: 7px 7px 0 #a20de0, 0 0 28px rgba(255,99,0,.35); transform: rotate(1deg); }
+      .title-copy p { font-size: 15px; line-height: 1.45; margin: 5px auto 10px; }
+      .title-copy p:first-child { color: #ffd5a0; }
+      .shop-copy { max-width: 650px; margin: 4px auto 12px; }
+      .receipt { display: grid; gap: 5px; max-width: 480px; margin: 12px auto; padding: 13px 18px; color: #29152b; background: #fff0c9; border: 3px dashed #4a2445; box-shadow: 5px 5px 0 #000; font: 14px Rubik, sans-serif; text-align: left; transform: rotate(-1deg); }
+      .receipt strong { font-family: Bangers; font-size: 20px; }
+      .shop-upgrades { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px auto; }
+      .panel h2 { margin: 5px auto; color: #ffd55d; font: 23px Bangers; letter-spacing: 1px; }
+      .upgrade-card { min-width: 145px; padding: 8px; background: rgba(55,22,75,.82); border: 2px solid #09040e; box-shadow: 3px 3px 0 #a528d1; }
+      .upgrade-card small { display: block; min-height: 28px; color: #f6d5ff; font: 11px Rubik, sans-serif; }
+      button { font: 26px Bangers; color: #170817; background: #ff8a00; border: 4px solid #000; box-shadow: 5px 5px 0 #e0203a; padding: 8px 22px; margin: 6px; cursor: pointer; }
+      button:hover:not(:disabled) { background: #ffd540; transform: translate(-2px,-2px) rotate(-2deg); }
+      button:focus-visible { outline: 3px solid #fff2b3; outline-offset: 3px; }
+      button:disabled { opacity: .4; cursor: not-allowed; }
+      @media (max-width: 700px) { .title-screen { background-position: 42% center; } .title-copy { width: min(92vw, 440px); margin: 0 auto 4%; } .title-copy p { font-size: 13px; } #objective { top: auto; right: 8px; bottom: 10px; width: min(210px, 44vw); padding: 7px 9px; font-size: 11px; } .objective-tip { display: none; } .hud { top: 8px; left: 8px; min-width: 170px; padding: 7px 9px; font-size: 16px; } .hud .hud-title { font-size: 20px; } .panel { justify-content: flex-start; padding-top: 7vh; } .panel h1 { font-size: 58px; } .panel p { font-size: 14px; } }
+    </style></head>
+  <body>
+    <div id="game-container"></div>
+    <div id="ui">
+      <div class="hud" id="hud"></div>
+      <div id="objective" style="display:none"></div>
+      <div id="crosshair"></div>
+      <div id="msg"></div>
+      <div class="panel title-screen" id="panel"><div class="title-copy"><p>Loading the night shift… checking the nozzle, counting oranges, and telling the zombies to wait their turn.</p><button disabled>PREPPING THE JUICE</button></div></div>
+    </div>
+    <script type="module" src="main.js"></script>
+    <div id="sj-credit" aria-hidden="false">Made by Slick Jacket with AI.</div>
+    <style>
+      #sj-credit { position: fixed; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2147483000; pointer-events: none; font: 500 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.85); text-shadow: 0 1px 2px rgba(0,0,0,.7); white-space: nowrap; }
+    </style>
+    <!-- Slick Jacket phone touch controls -->
+    <div id="sj-touch" aria-label="Touch controls">
+      <div id="sj-stick" aria-label="Move"><div id="sj-knob"></div></div>
+      <button id="sj-spray" type="button">SPRAY</button>
+      <button id="sj-pause" type="button" aria-label="Pause">II</button>
+    </div>
+    <style>
+      #sj-touch { display: none; }
+      @media (pointer: coarse), (max-width: 900px) {
+        #sj-touch.sj-on { display: block; }
+      }
+      #sj-stick { position: fixed; left: 18px; bottom: 26px; width: 112px; height: 112px; border-radius: 50%; border: 3px solid rgba(255,193,75,.75); background: rgba(20,6,30,.35); z-index: 60; touch-action: none; }
+      #sj-knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,193,75,.8); border: 3px solid #050208; }
+      #sj-spray { position: fixed; right: 18px; bottom: 34px; width: 92px; height: 92px; border-radius: 50%; z-index: 60; touch-action: none; font: 22px Bangers, sans-serif; letter-spacing: 1px; color: #2a0f05; background: #ffb02e; border: 4px solid #050208; box-shadow: 4px 4px 0 #000; }
+      #sj-spray.sj-held { background: #ff7a1a; transform: translate(2px,2px); }
+      #sj-pause { position: fixed; right: 12px; top: 50%; z-index: 60; touch-action: none; width: 40px; height: 36px; font: 700 14px Rubik, sans-serif; color: #fff; background: rgba(35,12,53,.9); border: 3px solid #050208; }
+      @media (max-height: 480px) {
+        #sj-stick { width: 92px; height: 92px; bottom: 16px; }
+        #sj-spray { width: 76px; height: 76px; bottom: 20px; font-size: 19px; }
+      }
+    </style>
+    <script>
+    (() => {
+      const root = document.getElementById('sj-touch');
+      const stick = document.getElementById('sj-stick');
+      const knob = document.getElementById('sj-knob');
+      const spray = document.getElementById('sj-spray');
+      const pause = document.getElementById('sj-pause');
+      const hud = document.getElementById('hud');
+      const canvasHost = document.getElementById('game-container');
+      const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+      const held = { KeyW: false, KeyA: false, KeyS: false, KeyD: false };
+      const setKey = (code, on) => { if (held[code] !== on) { held[code] = on; key(on ? 'keydown' : 'keyup', code); } };
+      const releaseAll = () => { for (const c in held) setKey(c, false); knob.style.transform = ''; };
+      let stickId = null;
+      const moveStick = (e) => {
+        const r = stick.getBoundingClientRect();
+        let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const max = r.width / 2 - 10, len = Math.hypot(dx, dy);
+        if (len > max) { dx *= max / len; dy *= max / len; }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        const dz = 14;
+        setKey('KeyW', dy < -dz); setKey('KeyS', dy > dz); setKey('KeyA', dx < -dz); setKey('KeyD', dx > dz);
+      };
+      stick.addEventListener('pointerdown', (e) => { e.preventDefault(); stickId = e.pointerId; stick.setPointerCapture?.(e.pointerId); moveStick(e); });
+      stick.addEventListener('pointermove', (e) => { if (e.pointerId === stickId) { e.preventDefault(); moveStick(e); } });
+      const endStick = (e) => { if (e.pointerId === stickId) { stickId = null; releaseAll(); } };
+      stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick);
+      const canvas = () => canvasHost.querySelector('canvas');
+      let spraying = false;
+      const sprayOn = (e) => {
+        e.preventDefault(); spraying = true; spray.classList.add('sj-held');
+        const c = canvas(); if (!c) return;
+        const r = c.getBoundingClientRect();
+        try { c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 99, pointerType: 'touch', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); } catch (err) {}
+      };
+      const sprayOff = () => { if (!spraying) return; spraying = false; spray.classList.remove('sj-held'); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 99 })); };
+      spray.addEventListener('pointerdown', sprayOn);
+      spray.addEventListener('pointerup', sprayOff); spray.addEventListener('pointercancel', sprayOff); spray.addEventListener('pointerleave', sprayOff);
+      pause.addEventListener('pointerdown', (e) => { e.preventDefault(); key('keydown', 'Escape'); setTimeout(() => key('keyup', 'Escape'), 30); });
+      const sync = () => {
+        const on = getComputedStyle(hud).display !== 'none';
+        root.classList.toggle('sj-on', on);
+        if (!on) { releaseAll(); sprayOff(); }
+      };
+      new MutationObserver(sync).observe(hud, { attributes: true, attributeFilter: ['style'] });
+      sync();
+    })();
+    </script>
+    <style id="sj-portrait-fix">
+      @media (max-width: 700px) and (orientation: portrait) { #objective { bottom: 150px; } }
+      @media (pointer: coarse) { .hud { font-size: 15px; } }
+    </style>
+</body>
+</html>
