@@ -120,6 +120,18 @@ footer nav{display:flex;gap:8px 16px;flex-wrap:wrap}
 footer nav a{color:var(--txt);text-decoration:none;font-weight:600}
 footer nav a:hover{color:var(--cyan)}
 footer .legal{margin-top:16px;max-width:760px}
+/* feedback bar */
+.fb-bar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:6px 12px;background:#0d0f18;border-top:1px solid var(--line);color:var(--mut);font-size:.88rem;min-height:42px}
+.fb-bar .fb-q{font-weight:700;color:var(--txt)}
+.fb-btn{font:inherit;font-weight:700;font-size:.85rem;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.fb-btn:hover{border-color:#3a4160}
+.fb-btn:focus-visible,.fb-bar a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.fb-btn[aria-pressed="true"]{border-color:var(--pink);background:rgba(255,62,165,.18)}
+.fb-thanks{color:var(--green);font-weight:700}
+.fb-bar a{color:var(--cyan);font-weight:700;text-decoration:none}
+.fb-bar a:hover{text-decoration:underline}
+.fb-bar [hidden]{display:none!important}
+@media (max-width:640px){.fb-bar{padding:5px 8px;font-size:.82rem;gap:5px 8px}.fb-btn{padding:3px 10px}}
 /* overlay */
 .arcade{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column}
 .arcade.open{display:flex}
@@ -177,7 +189,7 @@ body.lock{overflow:hidden}
           <div class="flag-copy">
             <span class="badge">Flagship</span>
             <h2 id="cc-title">Curb Claimers<small>Coming to Steam</small></h2>
-            <p>Up to 12-player co-op moving-day chaos with proximity chat. Grab your crew, haul the loot, and hit quota before the timer runs out &mdash; no separate accounts, no logins. Jump into the playtest and tell us what's fun and what's not.</p>
+            <p><strong>Up to 12 players &mdash; nobody sits out.</strong> Co-op moving-day chaos with proximity chat. Grab your crew, haul the loot, and hit quota before the timer runs out &mdash; no separate accounts, no logins. Jump into the playtest and tell us what's fun and what's not.</p>
             <div class="cta-row">
               <a class="btn primary" href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Join Discord #playtests</a>
               <a class="btn yellow" href="https://www.patreon.com/slickjacket" target="_blank" rel="noopener noreferrer">Get Early Drops on Patreon</a>
@@ -303,20 +315,20 @@ body.lock{overflow:hidden}
         <div class="sec-head"><div><span class="kicker">Premium editions</span><h2 id="prem-title">Premium Editions &amp; the $12.99 Bundle</h2><p>Want more game? Premium editions are the full versions, yours to keep. Checkout runs through itch.io.</p></div></div>
         <div class="grid">
           <!-- STRIPE SLOT (bundle): swap the href below for the Stripe Payment Link when checkout moves to our own site -->
-          <article class="card prem bundle"><span class="stripe"></span><div class="tags"><span class="tag vibe">Best value</span></div><h3>Slick Jacket 5-Game Arcade &amp; Action Bundle</h3><p class="price">$12.99 <span style="color:var(--mut);font-weight:600;font-size:.85rem">($17.95 value)</span></p><ul><li>Five full offline games in one bundle</li><li>Rich or Ratchet: Gilded Edition, Four Downs: Dynasty Edition, Catapult Trip Deluxe, ONSLAUGHTER: Fateweave &amp; Junkyard Race Builders: Gold Edition</li><li>Save $4.96 vs. buying them one by one</li></ul><div class="card-actions"><a class="btn yellow play" href="https://itch.io/s/241604/slick-jacket-5-game-arcade-action-bundle" target="_blank" rel="noopener noreferrer">Get the Bundle &mdash; $12.99</a></div></article>
+          <article class="card prem bundle"><span class="stripe"></span><div class="tags"><span class="tag vibe">Best value</span></div><h3>Slick Jacket 5-Game Arcade &amp; Action Bundle</h3><p class="price">$12.99 <span style="color:var(--mut);font-weight:600;font-size:.85rem">($17.95 value)</span></p><ul><li>5 full premium editions: Rich or Ratchet: Gilded, Four Downs Between Walls: Dynasty, Catapult Trip Deluxe, ONSLAUGHTER: Fateweave &amp; Junkyard Race Builders: Gold</li><li>Save $4.96: $12.99 for all five instead of $17.95 bought separately</li><li>Plays offline: unzip, open index.html, and play from your own folder. No account needed</li></ul><div class="card-actions"><a data-stripe-slot="bundle" class="btn yellow play" href="https://itch.io/s/241604/slick-jacket-5-game-arcade-action-bundle" target="_blank" rel="noopener noreferrer">Get the Bundle &mdash; $12.99</a></div></article>
           <!-- STRIPE SLOT: swap each premium href below for its Stripe Payment Link when ready -->
-          <article class="card prem"><h3>Rich or Ratchet: Gilded Edition</h3><p class="price">$4.99</p><ul><li>The premium edition of Rich or Ratchet</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/rich-or-ratchet-gilded-edition" target="_blank" rel="noopener noreferrer">Buy &mdash; $4.99</a></div></article>
-          <article class="card prem"><h3>Four Downs Between Walls: Dynasty Edition</h3><p class="price">$3.99</p><ul><li>The premium edition of Four Downs Between Walls</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/four-downs-dynasty-edition" target="_blank" rel="noopener noreferrer">Buy &mdash; $3.99</a></div></article>
-          <article class="card prem"><h3>SCROUNGER: Cursed Shift &mdash; Overtime Edition</h3><p class="price">$2.99</p><ul><li>The premium edition of SCROUNGER: Cursed Shift</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/scrounger-cursed-shift-overtime-edition" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
-          <article class="card prem"><h3>Difficult Villager Manager Game: The Winter Charter</h3><p class="price">$2.99</p><ul><li>The premium Winter Charter edition</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/difficult-villager-manager-game-the-winter-charter" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
-          <article class="card prem"><h3>Catapult Trip Deluxe</h3><p class="price">$2.99</p><ul><li>The deluxe edition of Catapult Trip</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/catapult-trip-deluxe" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
-          <article class="card prem"><h3>Drop or Don't: Deep Shaft Edition</h3><p class="price">$2.99</p><ul><li>The premium Deep Shaft edition of Drop or Don't</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/drop-or-dont-deep-shaft" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
-          <article class="card prem"><h3>ONSLAUGHTER: Fateweave</h3><p class="price">$2.99</p><ul><li>The premium Fateweave edition of ONSLAUGHTER</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/onslaughter-fateweave" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
-          <article class="card prem"><h3>Junkyard Race Builders: Gold Edition</h3><p class="price">$2.99</p><ul><li>The premium Gold edition of Junkyard Race Builders</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/junkyard-race-builders-gold" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
-          <article class="card prem"><h3>Vibe Sandwich Deluxe</h3><p class="price">$3.99</p><ul><li>The deluxe edition of Vibe Sandwich</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/vibe-sandwich-deluxe" target="_blank" rel="noopener noreferrer">Buy &mdash; $3.99</a></div></article>
-          <article class="card prem"><h3>Vibe Sandwich: Picnic Club</h3><p class="price">$1.99</p><ul><li>The Picnic Club edition of Vibe Sandwich</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/vibe-sandwich-picnic-club" target="_blank" rel="noopener noreferrer">Buy &mdash; $1.99</a></div></article>
-          <article class="card prem"><h3>The Castle Ate Naomi: Campfire Edition</h3><p class="price">$1.99</p><ul><li>The premium Campfire edition of The Castle Ate Naomi</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/the-castle-ate-naomi-campfire" target="_blank" rel="noopener noreferrer">Buy &mdash; $1.99</a></div></article>
-          <article class="card prem"><h3>Tap Time &bull; Moonlit</h3><p class="price">$1.99</p><ul><li>The Moonlit edition of Tap Time</li><li>The full premium edition, yours to keep</li><li>Supports a solo indie dev directly</li></ul><div class="card-actions"><a class="btn primary play" href="https://slick-jacket.itch.io/tap-time-moonlit" target="_blank" rel="noopener noreferrer">Buy &mdash; $1.99</a></div></article>
+          <article class="card prem"><h3>Rich or Ratchet: Gilded Edition</h3><p class="price">$4.99</p><ul><li>16 three-star contracts, 11 heat mods (up to x2.60 payout), 36 achievements &amp; a Record screen</li><li>New Breakwater district with THE TIDEKEEPER boss, four new guns &amp; two new tech chips</li><li>Three save slots with save codes; one-time offline download, no ads</li></ul><div class="card-actions"><a data-stripe-slot="rich-or-ratchet-gilded-edition" class="btn primary play" href="https://slick-jacket.itch.io/rich-or-ratchet-gilded-edition" target="_blank" rel="noopener noreferrer">Buy &mdash; $4.99</a></div></article>
+          <article class="card prem"><h3>Four Downs Between Walls: Dynasty Edition</h3><p class="price">$3.99</p><ul><li>Dynasty league: five-week seasons, live standings, a top-four playoff bracket &amp; a championship</li><li>Call your defense (Blitz, Man, Zone, Run Stuff), five new crews, safeties &amp; pick sixes, plus Quick Game</li><li>Saves in three slots, save codes, records &amp; 20 achievements; offline, no account</li></ul><div class="card-actions"><a data-stripe-slot="four-downs-dynasty-edition" class="btn primary play" href="https://slick-jacket.itch.io/four-downs-dynasty-edition" target="_blank" rel="noopener noreferrer">Buy &mdash; $3.99</a></div></article>
+          <article class="card prem"><h3>SCROUNGER: Cursed Shift &mdash; Overtime Edition</h3><p class="price">$2.99</p><ul><li>Three departments: survive the freezer lockdown, dodge the price scanners &amp; fire the Night Manager</li><li>Risk your haul for 1.5&times; at the second checkout and 2&times; on the final floor</li><li>Eight shift cards, five pay grades, Daily Run &amp; Classic; offline with exportable saves</li></ul><div class="card-actions"><a data-stripe-slot="scrounger-cursed-shift-overtime-edition" class="btn primary play" href="https://slick-jacket.itch.io/scrounger-cursed-shift-overtime-edition" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
+          <article class="card prem"><h3>Difficult Villager Manager Game: The Winter Charter</h3><p class="price">$2.99</p><ul><li>A 52-week campaign with seasonal council reviews and a winter census</li><li>Three charters (Hearth, Steward &amp; Iron oath), shareable seeds, petitions &amp; weather</li><li>Undo, forecasts &amp; next-week previews; offline download, no ads or account</li></ul><div class="card-actions"><a data-stripe-slot="winter-charter" class="btn primary play" href="https://slick-jacket.itch.io/difficult-villager-manager-game-the-winter-charter" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
+          <article class="card prem"><h3>Catapult Trip Deluxe</h3><p class="price">$2.99</p><ul><li>Five new courses, six in all with the original</li><li>Four new runners, a Daily Trip &amp; an endless Infinite Trip</li><li>Records, achievements, save codes &amp; Calm Trip mode; offline, no account</li></ul><div class="card-actions"><a data-stripe-slot="catapult-trip-deluxe" class="btn primary play" href="https://slick-jacket.itch.io/catapult-trip-deluxe" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
+          <article class="card prem"><h3>Drop or Don't: Deep Shaft Edition</h3><p class="price">$2.99</p><ul><li>Five-shaft campaign with three stars per shaft, plus Endless Drop &amp; Daily Drop</li><li>12 blob skins &amp; 12 trails to unlock, three daily missions &amp; 25 achievements</li><li>Pause, settings &amp; save-code backup; offline download, no account</li></ul><div class="card-actions"><a data-stripe-slot="drop-or-dont-deep-shaft" class="btn primary play" href="https://slick-jacket.itch.io/drop-or-dont-deep-shaft" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
+          <article class="card prem"><h3>ONSLAUGHTER: Fateweave</h3><p class="price">$2.99</p><ul><li>The Fateweave snare: circle the horde, snap back &amp; chain big catches</li><li>Three patrons to swear an oath to, rerolls, rank-5 final forms &amp; new gifts</li><li>Eclipse hard mode &amp; a Hall of deeds with records and goals; offline</li></ul><div class="card-actions"><a data-stripe-slot="onslaughter-fateweave" class="btn primary play" href="https://slick-jacket.itch.io/onslaughter-fateweave" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
+          <article class="card prem"><h3>Junkyard Race Builders: Gold Edition</h3><p class="price">$2.99</p><ul><li>The Scrap Cup: a 12-race campaign with stars to earn</li><li>Garage &amp; Mod Shop: earn scrap, buy mods &amp; save three builds</li><li>Quick Race, Daily Run, Last Car Running &amp; seven music tracks; offline</li></ul><div class="card-actions"><a data-stripe-slot="junkyard-race-builders-gold" class="btn primary play" href="https://slick-jacket.itch.io/junkyard-race-builders-gold" target="_blank" rel="noopener noreferrer">Buy &mdash; $2.99</a></div></article>
+          <article class="card prem"><h3>Vibe Sandwich Deluxe</h3><p class="price">$3.99</p><ul><li>A pantry of 269 foods to browse by shelf, plus anything you type</li><li>The Order Book: 30 regulars, three stars each</li><li>Saved journal with postcard pictures &amp; a save code; offline download</li></ul><div class="card-actions"><a data-stripe-slot="vibe-sandwich-deluxe" class="btn primary play" href="https://slick-jacket.itch.io/vibe-sandwich-deluxe" target="_blank" rel="noopener noreferrer">Buy &mdash; $3.99</a></div></article>
+          <article class="card prem"><h3>Vibe Sandwich: Picnic Club</h3><p class="price">$1.99</p><ul><li>Neighborhood story: 10 little orders from neighbors, with letters back</li><li>Daily order, Endless specials &amp; free play with no rules or timer</li><li>Journal, badges, collectible plates &amp; weather choices; offline</li></ul><div class="card-actions"><a data-stripe-slot="vibe-sandwich-picnic-club" class="btn primary play" href="https://slick-jacket.itch.io/vibe-sandwich-picnic-club" target="_blank" rel="noopener noreferrer">Buy &mdash; $1.99</a></div></article>
+          <article class="card prem"><h3>The Castle Ate Naomi: Campfire Edition</h3><p class="price">$1.99</p><ul><li>A campfire frame: tell the tale again, night after night</li><li>Follow each friend once, with a journal of clues, item combos &amp; your path</li><li>10 endings to collect, 12 scene pictures &amp; optional narration; offline</li></ul><div class="card-actions"><a data-stripe-slot="castle-ate-naomi-campfire" class="btn primary play" href="https://slick-jacket.itch.io/the-castle-ate-naomi-campfire" target="_blank" rel="noopener noreferrer">Buy &mdash; $1.99</a></div></article>
+          <article class="card prem"><h3>Tap Time &bull; Moonlit</h3><p class="price">$1.99</p><ul><li>Cozy Play &amp; Endless Sky star-popping, plus Aim Studio with five drills</li><li>Daily challenge &amp; a practice log of your last 50 drills</li><li>Eight sky colors to unlock, a gentle lullaby &amp; reduced motion; offline</li></ul><div class="card-actions"><a data-stripe-slot="tap-time-moonlit" class="btn primary play" href="https://slick-jacket.itch.io/tap-time-moonlit" target="_blank" rel="noopener noreferrer">Buy &mdash; $1.99</a></div></article>
           <article class="card prem"><h3>CHAOS.GG Overlay</h3><p class="price">$12 &middot; streamer tool</p><ul><li>Let chat mess with your stream</li><li>Safe Mode on by default</li><li>Works as a browser source in OBS and similar tools</li></ul><div class="card-actions"><a class="btn play" href="https://slick-jacket.itch.io/chaosgg-overlay-let-chat-mess-with-your-stream-safe-mode" target="_blank" rel="noopener noreferrer">See it on itch &mdash; $12</a></div></article>
         </div>
         <p class="goodie"><strong>Patreon &amp; Discord members get extra goodies and early drops first.</strong> <a href="https://www.patreon.com/slickjacket" target="_blank" rel="noopener noreferrer">Join on Patreon</a> &middot; <a href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer">Join the Discord</a></p>
@@ -333,6 +345,8 @@ body.lock{overflow:hidden}
           <a href="https://www.patreon.com/slickjacket" target="_blank" rel="noopener noreferrer">Patreon</a>
           <a href="https://x.com/Slick___jacket" target="_blank" rel="noopener noreferrer">X</a>
           <a href="https://bsky.app/profile/slickjacket.bsky.social" target="_blank" rel="noopener noreferrer">Bluesky</a>
+          <a href="https://www.youtube.com/@Slick___jacket" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a href="https://www.tiktok.com/@slick___jacket" target="_blank" rel="noopener noreferrer">TikTok</a>
           <a href="https://slick-jacket.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
         </nav>
       </div>
@@ -349,7 +363,14 @@ body.lock{overflow:hidden}
       <a class="btn sm" id="ov-open" href="#" target="_blank" rel="noopener">&#8599; Open Full Tab</a>
       <button class="btn sm copy-btn" type="button" id="ov-copy">&#128279; Copy Link</button>
     </div>
-    <iframe id="ov-frame" title="Game" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
+        <iframe id="ov-frame" title="Game" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
+    <div class="fb-bar" id="fb-bar" role="group" aria-label="Game feedback">
+      <span class="fb-q" id="fb-q">Like this game?</span>
+      <button class="fb-btn" type="button" id="fb-up" data-vote="up" aria-pressed="false">&#128077; Thumbs Up</button>
+      <button class="fb-btn" type="button" id="fb-work" data-vote="work" aria-pressed="false">&#128295; Needs Work</button>
+      <span class="fb-thanks" id="fb-thanks" role="status" aria-live="polite" hidden>Thanks for the feedback!</span>
+      <a id="fb-discord" href="https://discord.gg/qtZGwjSxsk" target="_blank" rel="noopener noreferrer" hidden>Drop a note in Discord #playtests &rarr;</a>
+    </div>
   </div>
 
 <script>
@@ -381,6 +402,7 @@ body.lock{overflow:hidden}
     ti.textContent=g.title;fr.src='./'+g.slug+'/';fr.title=g.title;op.href='./'+g.slug+'/';
     ov.hidden=false;ov.classList.add('open');document.body.classList.add('lock');
     if(push!==false){try{history.pushState({sj:g.slug},'',location.pathname+location.search+'#play='+g.slug);}catch(e){}}
+    fbRender();
     document.getElementById('ov-back').focus();
   }
   function close(fromPop){
@@ -390,6 +412,21 @@ body.lock{overflow:hidden}
     else if(location.hash.indexOf('#play=')===0){history.replaceState(null,'',location.pathname+location.search);}
     if(lastFocus&&lastFocus.focus)lastFocus.focus();lastFocus=null;cur=null;
   }
+
+  // 1-click feedback: votes stay in this browser's localStorage only (no server, no logins)
+  var fbUp=document.getElementById('fb-up'),fbWork=document.getElementById('fb-work'),fbQ=document.getElementById('fb-q'),fbTh=document.getElementById('fb-thanks'),fbDc=document.getElementById('fb-discord');
+  function fbKey(){return cur?'sj-feedback:'+cur.slug:null;}
+  function fbGet(){try{return localStorage.getItem(fbKey());}catch(e){return null;}}
+  function fbRender(){
+    var v=fbGet(),done=(v==='up'||v==='work');
+    fbUp.setAttribute('aria-pressed',v==='up'?'true':'false');
+    fbWork.setAttribute('aria-pressed',v==='work'?'true':'false');
+    fbQ.textContent=done?(v==='up'?'You gave this a Thumbs Up.':'You marked this Needs Work.'):'Like this game?';
+    fbTh.hidden=!done;fbDc.hidden=!done;
+  }
+  function fbVote(v){var k=fbKey();if(!k)return;try{localStorage.setItem(k,v);}catch(e){}fbRender();if(!fbGet()){fbTh.hidden=false;fbDc.hidden=false;}}
+  fbUp.addEventListener('click',function(){fbVote('up');});
+  fbWork.addEventListener('click',function(){fbVote('work');});
   function bySlug(s){for(var i=0;i<games.length;i++)if(games[i].slug===s)return games[i];return null;}
   function pick(pool){pool=pool&&pool.length?pool:games;var c=pool.filter(function(g){return !cur||g.slug!==cur.slug;});if(!c.length)c=pool;return c[Math.floor(Math.random()*c.length)];}
   function visible(){return games.filter(function(g){return !g.el.hidden;});}
