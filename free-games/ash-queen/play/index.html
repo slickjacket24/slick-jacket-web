@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Ash Queen: Ascension of the Titan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: #070303;
+      color: #f5d7b8;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    #game-container {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      aspect-ratio: 16 / 9;
+      background: #0d0404;
+      border: 2px solid #4a150b;
+      box-shadow: 0 0 50px rgba(255, 50, 0, 0.25), inset 0 0 40px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* HUD Overlay */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 28px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .boss-bar-wrapper {
+      width: 75%;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .boss-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #ff9d5c;
+      text-shadow: 0 2px 8px #ff2200, 0 0 2px #000;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phase-badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      background: rgba(180, 20, 0, 0.5);
+      border: 1px solid #ff5500;
+      border-radius: 3px;
+      color: #ffd2b3;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 14px;
+      background: rgba(15, 5, 5, 0.85);
+      border: 1px solid #732612;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #boss-hp-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #8b0000, #ff3300, #ffaa00);
+      box-shadow: 0 0 15px #ff3300;
+      transition: width 0.12s ease-out;
+    }
+
+    .player-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .stat-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      width: 70px;
+      color: #e2b897;
+      text-shadow: 0 1px 3px #000;
+    }
+
+    .player-bar {
+      width: 180px;
+      height: 10px;
+      background: rgba(15, 5, 5, 0.85);
+      border: 1px solid #5a3222;
+      overflow: hidden;
+    }
+
+    #player-hp-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #1b8a3d, #44ff77);
+      transition: width 0.1s;
+    }
+
+    #player-stamina-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #0077b6, #00f5d4);
+    }
+
+    .score-box {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      color: #ffbe76;
+      text-shadow: 0 2px 6px #000;
+      text-align: right;
+    }
+
+    /* Screens */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(25, 6, 4, 0.78) 0%, rgba(5, 1, 1, 0.96) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      text-align: center;
+      padding: 30px;
+      transition: opacity 0.35s ease;
+    }
+
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      color: #ff6a00;
+      text-shadow: 0 0 25px rgba(255, 60, 0, 0.8), 0 4px 12px #000;
+      letter-spacing: 5px;
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      color: #f3c6a5;
+      letter-spacing: 6px;
+      margin-bottom: 28px;
+      text-shadow: 0 2px 8px #ff2200;
+    }
+
+    .controls-card {
+      background: rgba(20, 7, 5, 0.85);
+      border: 1px solid #632211;
+      padding: 18px 28px;
+      border-radius: 6px;
+      margin-bottom: 28px;
+      max-width: 540px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 20px;
+      text-align: left;
+      font-size: 0.92rem;
+      color: #dec0a8;
+    }
+
+    .key-badge {
+      background: #2b110b;
+      border: 1px solid #9c3d1c;
+      color: #ffad75;
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: inset 0 -2px 0 #4d190a;
+    }
+
+    .btn {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 14px 40px;
+      color: #fff;
+      background: linear-gradient(180deg, #b82909 0%, #6e0f02 100%);
+      border: 2px solid #ff7b3b;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 68, 0, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      background: linear-gradient(180deg, #db3812 0%, #8f1604 100%);
+      box-shadow: 0 0 32px rgba(255, 100, 20, 0.85);
+    }
+
+    #controls-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.78rem;
+      color: rgba(255, 205, 175, 0.65);
+      pointer-events: none;
+      letter-spacing: 1px;
+      z-index: 5;
+    }
+  </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120605'/%3E%3Cpath d='M8 22L12 10L16 17L20 10L24 22Z' fill='none' stroke='%23ff6b2b' stroke-width='2.5'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="boss-bar-wrapper">
+      <div class="boss-title">
+        <span>THE ASH QUEEN</span>
+        <span id="phase-text" class="phase-badge">PHASE I: AWAKENING</span>
+      </div>
+      <div class="bar-bg">
+        <div id="boss-hp-fill"></div>
+      </div>
+    </div>
+
+    <div class="player-stats">
+      <div class="stat-group">
+        <div class="stat-row">
+          <span class="stat-label">VITALITY</span>
+          <div class="player-bar"><div id="player-hp-fill"></div></div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">STAMINA</span>
+          <div class="player-bar"><div id="player-stamina-fill"></div></div>
+        </div>
+      </div>
+      <div class="score-box">
+        <div>SOUL SCORE: <span id="score-val">0</span></div>
+        <div style="font-size:0.78rem; color:#ff884d;">ALLIES RALLIED: <span id="allies-val">2</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls-hint">
+    [A/D or Arrows] Move &nbsp;|&nbsp; [W/Space] Jump &nbsp;|&nbsp; [J/Click] Sword Slash &nbsp;|&nbsp; [K/Shift] Shadow Dash (Invulnerable)
+  </div>
+
+  <!-- Title Screen -->
+  <div id="start-screen" class="overlay-screen">
+    <h1>THE ASH QUEEN</h1>
+    <h2>THE WORLD WILL BURN</h2>
+    <div class="controls-card">
+      <div class="controls-grid">
+        <span class="key-badge">A / D</span> <span>March Left / Right across the obsidian crags</span>
+        <span class="key-badge">W / SPACE</span> <span>Leap over shockwaves & volcanic debris</span>
+        <span class="key-badge">J / CLICK</span> <span>Radiant Greatsword Slash (reflects dark orbs)</span>
+        <span class="key-badge">K / SHIFT</span> <span>Shadow Dash through firestorms & vortexes</span>
+        <span class="key-badge">COLLECT</span> <span>Grab Neon Hearts to heal & Stars to rally knights</span>
+      </div>
+    </div>
+    <button id="start-btn" class="btn">BEGIN ASCENSION</button>
+  </div>
+
+  <!-- End Screen -->
+  <div id="end-screen" class="overlay-screen hidden">
+    <h1 id="end-title">THE WORLD BURNED</h1>
+    <h2 id="end-subtitle">THE ASH QUEEN REIGNS SUPREME</h2>
+    <p id="end-stats" style="margin-bottom: 26px; font-size: 1.05rem; color: #f5d7b8;"></p>
+    <button id="restart-btn" class="btn">RISE AGAIN</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // UI Elements
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+  const bossHpFill = document.getElementById('boss-hp-fill');
+  const playerHpFill = document.getElementById('player-hp-fill');
+  const playerStaminaFill = document.getElementById('player-stamina-fill');
+  const phaseText = document.getElementById('phase-text');
+  const scoreVal = document.getElementById('score-val');
+  const alliesVal = document.getElementById('allies-val');
+  const endTitle = document.getElementById('end-title');
+  const endSubtitle = document.getElementById('end-subtitle');
+  const endStats = document.getElementById('end-stats');
+
+  // Optional External Assets (Gracefully falls back to procedural art if not in same folder)
+  const assets = {
+    bgPhase1: new Image(),
+    bgPhase2: new Image(),
+    heart: new Image(),
+    star: new Image()
+  };
+  assets.bgPhase1.src = 'tNM87.jpg';
+  assets.bgPhase2.src = 'CJuTm.jpg';
+  // Optional heart artwork unavailable: use procedural pickup drawing.
+  // Optional star artwork unavailable: use procedural pickup drawing.
+
+  // Web Audio Synthesizer + Optional Audio File Loader
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.musicTimer = null;
+      this.beat = 0;
+      this.bgMusicAudio = { play: () => Promise.resolve(), pause: () => {}, loop: true, volume: 0.4 };
+      this.bgMusicAudio.loop = true;
+      this.bgMusicAudio.volume = 0.4;
+      this.popAudio = { currentTime: 0, play: () => Promise.resolve(), volume: 0.6 };
+      this.popAudio.volume = 0.6;
+    }
+
+    init() {
+      if (!this.ctx) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    startMusic() {
+      this.init();
+      this.bgMusicAudio.play().catch(() => {});
+      if (this.musicTimer) clearInterval(this.musicTimer);
+      const notes = [110, 110, 130.81, 110, 146.83, 130.81, 123.47, 98]; // Dark D-minor/A-phrygian bassline
+      this.musicTimer = setInterval(() => {
+        if (!game.running) return;
+        const freq = notes[this.beat % notes.length];
+        this.playTone(freq, 0.22, 'sawtooth', 0.07);
+        if (this.beat % 4 === 0) {
+          this.playTone(freq * 0.5, 0.4, 'triangle', 0.12);
+        }
+        this.beat++;
+      }, 240);
+    }
+
+    stopMusic() {
+      this.bgMusicAudio.pause();
+      if (this.musicTimer) clearInterval(this.musicTimer);
+    }
+
+    playTone(freq, duration, type = 'sawtooth', vol = 0.12, slideFreq = null) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideFreq) {
+        osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+      }
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    slash() {
+      this.playTone(520, 0.12, 'sawtooth', 0.15, 140);
+    }
+
+    hitBoss() {
+      this.playTone(180, 0.16, 'square', 0.18, 55);
+    }
+
+    vortexCast() {
+      this.playTone(90, 0.65, 'sawtooth', 0.2, 260);
+    }
+
+    playerHit() {
+      this.playTone(130, 0.35, 'sawtooth', 0.25, 40);
+    }
+
+    pickup() {
+      this.popAudio.currentTime = 0;
+      this.popAudio.play().catch(() => {});
+      this.playTone(440, 0.25, 'sine', 0.18, 880);
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  // Input Handling
+  const keys = {};
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+      e.preventDefault();
+    }
+    if (e.code === 'KeyJ') triggerAttack();
+    if (e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerDash();
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+  canvas.addEventListener('mousedown', () => { if (game.running) triggerAttack(); });
+
+  const GROUND_Y = 610;
+
+  // Game State
+  const game = {
+    running: false,
+    score: 0,
+    shake: 0,
+    time: 0,
+    embers: [],
+    floatingRocks: [],
+    projectiles: [],
+    pickups: [],
+    particles: [],
+    allies: []
+  };
+
+  const player = {
+    x: 880,
+    y: GROUND_Y,
+    vx: 0,
+    vy: 0,
+    w: 48,
+    h: 82,
+    facing: -1,
+    hp: 100,
+    maxHp: 100,
+    stamina: 100,
+    maxStamina: 100,
+    attackTimer: 0,
+    dashTimer: 0,
+    invulnTimer: 0,
+    empowerTimer: 0
+  };
+
+  const boss = {
+    x: 290,
+    y: 360,
+    baseY: 360,
+    hp: 1200,
+    maxHp: 1200,
+    phase: 1,
+    actionTimer: 90,
+    state: 'idle', // 'idle', 'hellfire', 'vortex', 'meteor'
+    vortexAngle: 0,
+    flashTimer: 0
+  };
+
+  function initEnvironment() {
+    game.embers = [];
+    for (let i = 0; i < 95; i++) {
+      game.embers.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1,
+        vx: (Math.random() - 0.3) * 1.6,
+        vy: -Math.random() * 2.2 - 0.6,
+        alpha: Math.random() * 0.8 + 0.2,
+        color: Math.random() > 0.4 ? '#ff5500' : '#ffbb33'
+      });
+    }
+
+    game.floatingRocks = [];
+    for (let i = 0; i < 7; i++) {
+      game.floatingRocks.push({
+        x: 460 + i * 110 + Math.random() * 40,
+        y: 220 + (i % 3) * 85,
+        w: 45 + Math.random() * 35,
+        h: 28 + Math.random() * 25,
+        offset: Math.random() * Math.PI * 2,
+        rot: (Math.random() - 0.5) * 0.4
+      });
+    }
+  }
+
+  function resetGame() {
+    game.running = true;
+    game.score = 0;
+    game.shake = 0;
+    game.time = 0;
+    game.projectiles = [];
+    game.pickups = [];
+    game.particles = [];
+
+    player.x = 900;
+    player.y = GROUND_Y;
+    player.vx = 0;
+    player.vy = 0;
+    player.facing = -1;
+    player.hp = 100;
+    player.stamina = 100;
+    player.attackTimer = 0;
+    player.dashTimer = 0;
+    player.invulnTimer = 0;
+    player.empowerTimer = 0;
+
+    boss.hp = boss.maxHp;
+    boss.phase = 1;
+    boss.actionTimer = 80;
+    boss.state = 'idle';
+    boss.flashTimer = 0;
+
+    // Allied Knights on the right side
+    game.allies = [
+      { x: 1060, y: GROUND_Y, attackCooldown: 50 },
+      { x: 1140, y: GROUND_Y, attackCooldown: 95 }
+    ];
+
+    initEnvironment();
+    updateHUD();
+    sfx.startMusic();
+  }
+
+  function triggerAttack() {
+    if (!game.running || player.attackTimer > 0) return;
+    player.attackTimer = 18;
+    sfx.slash();
+
+    // Sword hitbox
+    const reach = player.empowerTimer > 0 ? 135 : 105;
+    const hitX = player.facing === -1 ? player.x - reach : player.x + 20;
+
+    // Check hit on Boss
+    if (hitX < boss.x + 130 && hitX + reach > boss.x - 110 && Math.abs(player.y - (boss.y + 120)) < 210) {
+      const dmg = player.empowerTimer > 0 ? 38 : 24;
+      damageBoss(dmg, player.x + player.facing * 50, player.y - 50);
+    }
+
+    // Deflect or destroy dark projectiles
+    game.projectiles.forEach(p => {
+      const dist = Math.hypot(p.x - (player.x + player.facing * 55), p.y - (player.y - 45));
+      if (dist < 85 && !p.reflected) {
+        if (p.canReflect) {
+          p.reflected = true;
+          p.vx = -p.vx * 1.6;
+          p.vy = (boss.y - p.y) * 0.025;
+          p.color = '#55ffff';
+          game.score += 50;
+          spawnParticles(p.x, p.y, '#88ffff', 12);
+          sfx.hitBoss();
+        } else {
+          p.dead = true;
+          spawnParticles(p.x, p.y, '#ff6600', 10);
+        }
+      }
+    });
+  }
+
+  function triggerDash() {
+    if (!game.running || player.dashTimer > 0 || player.stamina < 30) return;
+    player.stamina -= 30;
+    player.dashTimer = 14;
+    player.invulnTimer = 20;
+    player.vx = player.facing * 17;
+    spawnParticles(player.x, player.y - 40, '#ffaa44', 15);
+  }
+
+  function damageBoss(amount, hx, hy) {
+    boss.hp = Math.max(0, boss.hp - amount);
+    boss.flashTimer = 6;
+    game.score += Math.round(amount * 5);
+    game.shake = 6;
+    sfx.hitBoss();
+    spawnParticles(hx, hy, '#ff3300', 18);
+
+    // Phase Transitions
+    if (boss.hp <= boss.maxHp * 0.65 && boss.phase === 1) {
+      boss.phase = 2;
+      game.shake = 20;
+      sfx.vortexCast();
+      spawnPickup('heart', 750, 260);
+      spawnPickup('star', 950, 260);
+    } else if (boss.hp <= boss.maxHp * 0.3 && boss.phase === 2) {
+      boss.phase = 3;
+      game.shake = 28;
+      sfx.vortexCast();
+      spawnPickup('heart', 820, 260);
+    }
+
+    if (boss.hp <= 0) {
+      endGame(true);
+    }
+    updateHUD();
+  }
+
+  function spawnPickup(type, x, y) {
+    game.pickups.push({ type, x, y, vy: -2, r: 20 });
+  }
+
+  function spawnParticles(x, y, color, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 6 + 1.5;
+      game.particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1,
+        r: Math.random() * 4 + 2,
+        life: 1,
+        decay: Math.random() * 0.03 + 0.02,
+        color
+      });
+    }
+  }
+
+  function updateHUD() {
+    bossHpFill.style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+    playerHpFill.style.width = `${(player.hp / player.maxHp) * 100}%`;
+    playerStaminaFill.style.width = `${(player.stamina / player.maxStamina) * 100}%`;
+    scoreVal.textContent = game.score;
+    alliesVal.textContent = game.allies.length;
+
+    if (boss.phase === 1) {
+      phaseText.textContent = 'PHASE I: AWAKENING OF ASH';
+    } else if (boss.phase === 2) {
+      phaseText.textContent = 'PHASE II: CRIMSON VORTEX';
+    } else {
+      phaseText.textContent = 'PHASE III: ASCENSION OF THE TITAN';
+    }
+  }
+
+  function endGame(victory) {
+    game.running = false;
+    sfx.stopMusic();
+    endScreen.classList.remove('hidden');
+    if (victory) {
+      endTitle.textContent = 'TITAN VANQUISHED';
+      endTitle.style.color = '#ffd166';
+      endSubtitle.textContent = 'THE ASH QUEEN HAS FALLEN INTO OBLIVION';
+      game.score += 2500;
+    } else {
+      endTitle.textContent = 'THE WORLD BURNED';
+      endTitle.style.color = '#ff3300';
+      endSubtitle.textContent = 'THE ASH QUEEN CONSUMED YOUR SOUL';
+    }
+    endStats.textContent = `FINAL SOUL SCORE: ${game.score}   |   KNIGHTS RALLIED: ${game.allies.length}`;
+  }
+
+  function update() {
+    if (!game.running) return;
+    game.time++;
+
+    if (game.shake > 0) game.shake *= 0.88;
+
+    // Stamina regen
+    if (player.stamina < player.maxStamina) {
+      player.stamina = Math.min(player.maxStamina, player.stamina + 0.38);
+    }
+
+    // Player Movement
+    if (player.dashTimer > 0) {
+      player.dashTimer--;
+    } else {
+      const speed = player.empowerTimer > 0 ? 7.2 : 5.6;
+      if (keys['KeyA'] || keys['ArrowLeft']) {
+        player.vx = -speed;
+        player.facing = -1;
+      } else if (keys['KeyD'] || keys['ArrowRight']) {
+        player.vx = speed;
+        player.facing = 1;
+      } else {
+        player.vx *= 0.78;
+      }
+
+      if ((keys['KeyW'] || keys['Space'] || keys['ArrowUp']) && player.y >= GROUND_Y) {
+        player.vy = -15.5;
+      }
+    }
+
+    player.vy += 0.72; // Gravity
+    player.x += player.vx;
+    player.y += player.vy;
+
+    if (player.y > GROUND_Y) {
+      player.y = GROUND_Y;
+      player.vy = 0;
+    }
+    player.x = Math.max(220, Math.min(canvas.width - 50, player.x));
+
+    if (player.attackTimer > 0) player.attackTimer--;
+    if (player.invulnTimer > 0) player.invulnTimer--;
+    if (player.empowerTimer > 0) player.empowerTimer--;
+
+    // Allied Knights AI
+    game.allies.forEach(ally => {
+      ally.attackCooldown--;
+      if (ally.attackCooldown <= 0) {
+        ally.attackCooldown = 110 + Math.random() * 40;
+        // Fire supportive light lance toward boss
+        game.projectiles.push({
+          x: ally.x - 15,
+          y: ally.y - 48,
+          vx: -11,
+          vy: -1.8,
+          r: 7,
+          color: '#ffd166',
+          friendly: true
+        });
+      }
+    });
+
+    // Boss Movement & Attack Patterns
+    boss.y = boss.baseY + Math.sin(game.time * 0.04) * 18;
+    boss.vortexAngle += 0.08 * boss.phase;
+    if (boss.flashTimer > 0) boss.flashTimer--;
+
+    boss.actionTimer--;
+    if (boss.actionTimer <= 0) {
+      const roll = Math.random();
+      const handX = boss.x + 150;
+      const handY = boss.y - 35;
+
+      if (roll < 0.4) {
+        // Hellfire Barrage (Reflectable Orbs)
+        sfx.vortexCast();
+        const count = boss.phase + 2;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.atan2((player.y - 40) - handY, player.x - handX) + (i - (count - 1) / 2) * 0.16;
+          const spd = 6.5 + boss.phase * 1.2;
+          game.projectiles.push({
+            x: handX,
+            y: handY,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            r: 14,
+            color: '#ff3300',
+            canReflect: true
+          });
+        }
+        boss.actionTimer = Math.max(45, 95 - boss.phase * 18);
+      } else if (roll < 0.75) {
+        // Swirling Crimson Vortex Pull + Shockwave Ring
+        sfx.vortexCast();
+        game.shake = 10;
+        const bolts = 6 + boss.phase * 2;
+        for (let i = 0; i < bolts; i++) {
+          const a = (Math.PI * 2 * i) / bolts;
+          game.projectiles.push({
+            x: handX + 50,
+            y: handY,
+            vx: Math.cos(a) * 6,
+            vy: Math.sin(a) * 6,
+            r: 11,
+            color: '#ff0055',
+            canReflect: true
+          });
+        }
+        boss.actionTimer = Math.max(55, 110 - boss.phase * 15);
+      } else {
+        // Obsidian Meteor Rain from the Sky
+        for (let i = 0; i < 3 + boss.phase; i++) {
+          game.projectiles.push({
+            x: 450 + Math.random() * 760,
+            y: -40 - i * 65,
+            vx: -1.5,
+            vy: 7.5 + boss.phase,
+            r: 18,
+            color: '#ff7700',
+            canReflect: false
+          });
+        }
+        boss.actionTimer = 85;
+      }
+
+      // Chance to drop Neon Heart or Star pickup
+      if (Math.random() < 0.24) {
+        spawnPickup(Math.random() < 0.55 ? 'heart' : 'star', 520 + Math.random() * 580, 180);
+      }
+    }
+
+    // Update Projectiles
+    for (let i = game.projectiles.length - 1; i >= 0; i--) {
+      const p = game.projectiles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      // Trail particles
+      if (game.time % 2 === 0) {
+        game.particles.push({
+          x: p.x, y: p.y,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5,
+          r: p.r * 0.45,
+          life: 0.6,
+          decay: 0.06,
+          color: p.color
+        });
+      }
+
+      // Friendly or Reflected hitting Boss
+      if (p.friendly || p.reflected) {
+        if (Math.hypot(p.x - boss.x, p.y - boss.y) < 115) {
+          damageBoss(p.reflected ? 32 : 8, p.x, p.y);
+          p.dead = true;
+        }
+      } else {
+        // Enemy projectile hitting Player
+        if (player.invulnTimer <= 0 &&
+            Math.hypot(p.x - player.x, p.y - (player.y - 42)) < p.r + 22) {
+          player.hp = Math.max(0, player.hp - (14 + boss.phase * 3));
+          player.invulnTimer = 35;
+          game.shake = 14;
+          sfx.playerHit();
+          spawnParticles(player.x, player.y - 40, '#ff0000', 20);
+          p.dead = true;
+          if (player.hp <= 0) {
+            endGame(false);
+          }
+        }
+      }
+
+      if (p.y > GROUND_Y + 10) {
+        spawnParticles(p.x, GROUND_Y, '#ff4400', 8);
+        p.dead = true;
+      }
+      if (p.x < -100 || p.x > canvas.width + 100 || p.y < -150 || p.dead) {
+        game.projectiles.splice(i, 1);
+      }
+    }
+
+    // Update Pickups (Neon Heart & Neon Star)
+    for (let i = game.pickups.length - 1; i >= 0; i--) {
+      const pk = game.pickups[i];
+      pk.vy = Math.min(4, pk.vy + 0.18);
+      pk.y = Math.min(GROUND_Y - 22, pk.y + pk.vy);
+
+      if (Math.hypot(pk.x - player.x, pk.y - (player.y - 40)) < 48) {
+        sfx.pickup();
+        if (pk.type === 'heart') {
+          player.hp = Math.min(player.maxHp, player.hp + 35);
+          spawnParticles(pk.x, pk.y, '#ff2a85', 18);
+        } else {
+          player.empowerTimer = 300;
+          if (game.allies.length < 5) {
+            game.allies.push({
+              x: 980 + game.allies.length * 45,
+              y: GROUND_Y,
+              attackCooldown: 30
+            });
+          }
+          spawnParticles(pk.x, pk.y, '#00f5d4', 22);
+        }
+        game.score += 150;
+        game.pickups.splice(i, 1);
+      }
+    }
+
+    // Update Particles & Embers
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const pt = game.particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.life -= pt.decay;
+      if (pt.life <= 0) game.particles.splice(i, 1);
+    }
+
+    game.embers.forEach(em => {
+      em.x += em.vx;
+      em.y += em.vy;
+      if (em.y < -10) {
+        em.y = canvas.height + 10;
+        em.x = Math.random() * canvas.width;
+      }
+      if (em.x > canvas.width + 10) em.x = -10;
+    });
+
+    updateHUD();
+  }
+
+  function drawBoss() {
+    ctx.save();
+    ctx.translate(boss.x, boss.y);
+
+    // Fiery Aura behind the Ash Queen
+    const auraGrad = ctx.createRadialGradient(0, -20, 20, 0, -20, 240);
+    auraGrad.addColorStop(0, boss.flashTimer > 0 ? 'rgba(255,255,255,0.85)' : 'rgba(255, 80, 0, 0.55)');
+    auraGrad.addColorStop(0.5, 'rgba(180, 15, 0, 0.25)');
+    auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = auraGrad;
+    ctx.beginPath();
+    ctx.arc(0, -20, 240, 0, Math.PI * 2);
+    ctx.fill();
+
+    // FlowingTendrils / Hair
+    ctx.strokeStyle = '#3a0904';
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 14; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-20, -115);
+      const wave = Math.sin(game.time * 0.06 + i) * 28;
+      ctx.quadraticCurveTo(-110 - i * 8, -110 + i * 12 + wave, -195 - i * 6, -60 + i * 16 - wave);
+      ctx.stroke();
+    }
+
+    // Obsidian & Magma Gown
+    ctx.fillStyle = boss.flashTimer > 0 ? '#ffaa77' : '#140504';
+    ctx.strokeStyle = '#ff4500';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-42, -70);
+    ctx.lineTo(42, -70);
+    ctx.lineTo(135, 250);
+    ctx.lineTo(-155, 250);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing Lava Veins on Armor
+    ctx.strokeStyle = '#ff6a00';
+    ctx.lineWidth = 1.8;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 12, -55);
+      ctx.quadraticCurveTo(i * 25 + Math.sin(game.time * 0.05 + i) * 10, 90, i * 38, 245);
+      ctx.stroke();
+    }
+
+    // Outstretched Left Arm Casting the Vortex
+    ctx.fillStyle = '#1d0705';
+    ctx.beginPath();
+    ctx.moveTo(35, -62);
+    ctx.lineTo(145, -45);
+    ctx.lineTo(145, -22);
+    ctx.lineTo(35, -32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Head & Jagged Obsidian Crown
+    ctx.fillStyle = '#1f0909';
+    ctx.beginPath();
+    ctx.arc(0, -105, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glowing Red Eyes
+    ctx.fillStyle = '#ff1e00';
+    ctx.shadowColor = '#ff3300';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(-6, -107, 3.8, 0, Math.PI * 2);
+    ctx.arc(9, -107, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Spiked Crown
+    ctx.fillStyle = '#120303';
+    ctx.strokeStyle = '#ff5500';
+    ctx.beginPath();
+    ctx.moveTo(-32, -122);
+    ctx.lineTo(-42, -162);
+    ctx.lineTo(-16, -135);
+    ctx.lineTo(0, -178);
+    ctx.lineTo(16, -135);
+    ctx.lineTo(42, -162);
+    ctx.lineTo(32, -122);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Swirling Crimson Vortex in Outstretched Hand
+    const vx = 185;
+    const vy = -35;
+    ctx.save();
+    ctx.translate(vx, vy);
+    ctx.rotate(boss.vortexAngle);
+    for (let ring = 0; ring < 4; ring++) {
+      ctx.strokeStyle = ring % 2 === 0 ? '#ff3300' : '#ffaa00';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22 + ring * 16, ring, ring + Math.PI * 1.35);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawKnight(x, y, facing, isPlayer, attackTimer, empowerTimer) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(facing, 1);
+
+    if (isPlayer && player.invulnTimer % 4 > 2) {
+      ctx.globalAlpha = 0.45;
+    }
+
+    // Flowing Dark Cape
+    ctx.fillStyle = isPlayer ? '#1f0a0a' : '#141419';
+    ctx.beginPath();
+    ctx.moveTo(-10, -68);
+    ctx.quadraticCurveTo(-38 - Math.sin(game.time * 0.12) * 8, -30, -45, -2);
+    ctx.lineTo(-8, -8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Armored Torso & Greaves
+    ctx.fillStyle = isPlayer ? '#383c47' : '#2a2d34';
+    ctx.strokeStyle = empowerTimer > 0 ? '#00f5d4' : '#ff6a00';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-14, -68, 28, 42);
+    ctx.strokeRect(-14, -68, 28, 42);
+
+    // Legs
+    ctx.fillRect(-12, -26, 9, 26);
+    ctx.fillRect(3, -26, 9, 26);
+
+    // Knight Helmet
+    ctx.beginPath();
+    ctx.arc(0, -78, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Visor Slit
+    ctx.fillStyle = empowerTimer > 0 ? '#00f5d4' : '#ff9933';
+    ctx.fillRect(3, -81, 9, 3);
+
+    // Greatsword
+    ctx.save();
+    ctx.translate(8, -48);
+    const swingAngle = attackTimer > 0 ? (1 - attackTimer / 18) * Math.PI * 0.85 - 0.5 : -0.35;
+    ctx.rotate(swingAngle);
+
+    // Sword Blade
+    ctx.fillStyle = empowerTimer > 0 ? '#80ffea' : '#e2e8f0';
+    ctx.shadowColor = empowerTimer > 0 ? '#00f5d4' : '#ff6600';
+    ctx.shadowBlur = attackTimer > 0 ? 18 : 6;
+    ctx.beginPath();
+    ctx.moveTo(0, -4);
+    ctx.lineTo(68, -2);
+    ctx.lineTo(78, 0);
+    ctx.lineTo(68, 3);
+    ctx.lineTo(0, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Slash Arc Effect
+    if (attackTimer > 0) {
+      ctx.strokeStyle = empowerTimer > 0 ? 'rgba(0, 245, 212, 0.75)' : 'rgba(255, 160, 60, 0.8)';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, -0.6, 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.save();
+    if (game.shake > 0.5) {
+      ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
+    }
+
+    // Background Sky / Artwork
+    const bgImg = boss.phase >= 2 ? assets.bgPhase2 : assets.bgPhase1;
+    if (bgImg.complete && bgImg.naturalWidth > 0) {
+      ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(10, 2, 2, 0.55)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else {
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      skyGrad.addColorStop(0, '#090202');
+      skyGrad.addColorStop(0.55, '#2b0704');
+      skyGrad.addColorStop(1, '#5e1405');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Floating Obsidian Rocks
+    game.floatingRocks.forEach(rk => {
+      ctx.save();
+      const fy = rk.y + Math.sin(game.time * 0.03 + rk.offset) * 12;
+      ctx.translate(rk.x, fy);
+      ctx.rotate(rk.rot);
+      ctx.fillStyle = '#170705';
+      ctx.strokeStyle = '#ff4400';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-rk.w / 2, -rk.h / 2, rk.w, rk.h);
+      ctx.strokeRect(-rk.w / 2, -rk.h / 2, rk.w, rk.h);
+      ctx.restore();
+    });
+
+    // Draw The Ash Queen
+    drawBoss();
+
+    // Scorched Crag Ground
+    const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, canvas.height);
+    groundGrad.addColorStop(0, '#1f0805');
+    groundGrad.addColorStop(1, '#080101');
+    ctx.fillStyle = groundGrad;
+    ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+
+    ctx.strokeStyle = '#ff4500';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(canvas.width, GROUND_Y);
+    ctx.stroke();
+
+    // Draw Allied Knights
+    game.allies.forEach(ally => {
+      drawKnight(ally.x, ally.y, -1, false, ally.attackCooldown > 95 ? 10 : 0, 0);
+    });
+
+    // Draw Player Knight
+    drawKnight(player.x, player.y, player.facing, true, player.attackTimer, player.empowerTimer);
+
+    // Draw Pickups
+    game.pickups.forEach(pk => {
+      ctx.save();
+      ctx.translate(pk.x, pk.y + Math.sin(game.time * 0.1) * 5);
+      const img = pk.type === 'heart' ? assets.heart : assets.star;
+      if (img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, -22, -22, 44, 44);
+      } else {
+        ctx.fillStyle = pk.type === 'heart' ? '#ff2a85' : '#00f5d4';
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // Draw Projectiles
+    game.projectiles.forEach(p => {
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Draw Particles & Rising Embers
+    game.particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    game.embers.forEach(em => {
+      ctx.globalAlpha = em.alpha;
+      ctx.fillStyle = em.color;
+      ctx.beginPath();
+      ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  function loop() {
+    update();
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener('click', () => {
+    startScreen.classList.add('hidden');
+    resetGame();
+  });
+
+  restartBtn.addEventListener('click', () => {
+    endScreen.classList.add('hidden');
+    resetGame();
+  });
+
+  initEnvironment();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
